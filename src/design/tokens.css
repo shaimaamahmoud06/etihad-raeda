@@ -50,6 +50,12 @@
   --ff-lockup: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* Below 768 px the header has two rows (logo + language, then the 5 menu names). */
+@media (max-width: 767.98px) {
+  :root {
+    --header-h: 6.25rem;
+  }
+}
 @media (min-width: 1024px) {
   :root {
     --header-h: 5.25rem;

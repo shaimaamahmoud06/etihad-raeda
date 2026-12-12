@@ -1,0 +1,667 @@
+/* ═══════════════════════════ Products page (Dec 12) ═══════════════════════════
+   The brand book's type and colours, scoped to /products only:
+   headings Alexandria Light 300, numbers Alexandria Bold 700, body IBM Plex Sans Arabic;
+   blue #1C385E, off-white #F3F1EC, navy #0F2038, green #7FAFA3, gold #ECB94F (sparingly).
+   No weight above 700, no heavy shadows. Mobile first. */
+/* Unlayered, so it wins over the tone colours in design/tokens.css. */
+.products-page[data-tone] {
+  --pp-blue: #1c385e;
+  --pp-paper: #f3f1ec;
+  --pp-navy: #0f2038;
+  --pp-green: #7fafa3;
+  --pp-gold: #ecb94f;
+  --pp-line: color-mix(in srgb, var(--pp-navy) 14%, transparent);
+  --pp-soft: color-mix(in srgb, var(--pp-navy) 62%, transparent);
+  --pp-head: var(--font-alexandria), var(--font-plex-ar), system-ui, sans-serif;
+  --pp-body: var(--font-plex-ar), system-ui, sans-serif;
+  --tone-bg: var(--pp-paper);
+  --tone-fg: var(--pp-navy);
+  --tone-accent: var(--pp-blue);
+  font-family: var(--pp-body);
+  padding-block: calc(var(--header-h) + 3rem) 6rem;
+}
+
+@layer components {
+  @media (min-width: 1024px) {
+    .products-page[data-tone] {
+      padding-block: calc(var(--header-h) + 5rem) 9rem;
+    }
+  }
+  html.pp-locked {
+    overflow: hidden;
+  }
+
+  /* ───── Hero ───── */
+  .pp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .pp-eyebrow {
+    font-family: var(--pp-body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--pp-blue);
+  }
+  :root[lang="ar"] .pp-eyebrow {
+    font-size: 0.95rem;
+    letter-spacing: 0;
+  }
+  .pp-h1 {
+    margin-top: 1.25rem;
+    max-width: 18ch;
+    font-family: var(--pp-head);
+    font-weight: 300;
+    font-size: clamp(2rem, 4.6vw, 3.9rem);
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--pp-navy);
+  }
+  :root[lang="ar"] .pp-h1 {
+    font-size: clamp(1.8rem, 3.9vw, 3.3rem);
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .pp-lead {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.8;
+    color: var(--pp-soft);
+  }
+  .pp-stats {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.25rem;
+    color: var(--pp-soft);
+    font-size: 0.95rem;
+  }
+  .pp-stats-rule {
+    width: 1px;
+    height: 1.75rem;
+    background: var(--pp-line);
+  }
+  .pp-num {
+    font-family: var(--pp-head);
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--pp-navy);
+  }
+  .pp-stats .pp-num {
+    font-size: 1.6rem;
+    margin-inline-end: 0.3rem;
+  }
+  .pp-hero .pp-btn-primary {
+    margin-top: 2.5rem;
+  }
+
+  /* ───── Buttons ───── */
+  .pp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding-inline: 1.75rem;
+    border: 1px solid transparent;
+    font-family: var(--pp-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 0.4s var(--ease-long),
+      color 0.4s var(--ease-long),
+      border-color 0.4s var(--ease-long);
+  }
+  :root[lang="ar"] .pp-btn {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .pp-btn-primary {
+    background: var(--pp-blue);
+    color: var(--pp-paper);
+  }
+  .pp-btn-primary:hover {
+    background: var(--pp-navy);
+  }
+  .pp-btn-line {
+    border-color: var(--pp-line);
+    color: var(--pp-navy);
+  }
+  .pp-btn-line:hover {
+    border-color: var(--pp-blue);
+    color: var(--pp-blue);
+  }
+  .products-page :focus-visible {
+    outline: 1.5px solid var(--pp-blue);
+    outline-offset: 3px;
+  }
+
+  /* ───── Tools: search + filters ───── */
+  .pp-catalogue {
+    margin-top: 5rem;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  @media (min-width: 900px) {
+    .pp-catalogue {
+      margin-top: 7rem;
+    }
+  }
+  .pp-tools {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--pp-line);
+  }
+  .pp-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 26rem;
+    border-bottom: 1px solid var(--pp-line);
+    color: var(--pp-soft);
+    transition: border-color 0.3s;
+  }
+  .pp-search:focus-within {
+    border-color: var(--pp-blue);
+  }
+  .pp-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    background: transparent;
+    font-size: 1rem; /* 16 px: no zoom on iPhone */
+    color: var(--pp-navy);
+    outline: none;
+  }
+  .pp-search input::placeholder {
+    color: var(--pp-soft);
+  }
+  .pp-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .pp-search-clear {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--pp-soft);
+  }
+
+  .pp-filters {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-block: 0.25rem;
+    scroll-padding-inline: var(--gutter);
+  }
+  .pp-filters::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .pp-filters {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+  .pp-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--pp-line);
+    font-size: 0.9rem;
+    color: var(--pp-navy);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .pp-chip:hover {
+    border-color: var(--pp-blue);
+  }
+  .pp-chip[aria-pressed="true"] {
+    background: var(--pp-navy);
+    border-color: var(--pp-navy);
+    color: var(--pp-paper);
+  }
+  .pp-chip-n {
+    font-family: var(--pp-head);
+    font-weight: 700;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+  }
+  .pp-chip[aria-pressed="true"] .pp-chip-n {
+    color: var(--pp-gold);
+    opacity: 1;
+  }
+
+  .pp-count {
+    margin-top: 2rem;
+    font-family: var(--pp-head);
+    font-weight: 700;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pp-soft);
+  }
+
+  /* ───── Grid + cards ───── */
+  .pp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+    margin-top: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .pp-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem 1.5rem;
+    }
+  }
+  @media (min-width: 1200px) {
+    .pp-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3.5rem 2rem;
+    }
+  }
+  .pp-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .pp-card-open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+  }
+  .pp-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    background: #fff;
+  }
+  .pp-media img,
+  .pp-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pp-media img {
+    padding: 8%;
+    transition: transform 0.9s var(--ease-long);
+  }
+  @media (hover: hover) {
+    .pp-card-open:hover .pp-media img {
+      transform: scale(1.04);
+    }
+  }
+  .pp-media.is-missing img,
+  .pp-slide.is-missing img {
+    visibility: hidden;
+  }
+  .pp-media.is-missing::after,
+  .pp-slide.is-missing::after {
+    content: "";
+    position: absolute;
+    inset: 40%;
+    border: 1px solid var(--pp-line);
+    border-radius: 50%;
+  }
+  .pp-card-cat {
+    font-size: 0.75rem;
+    color: var(--pp-green);
+    filter: brightness(0.75);
+  }
+  .pp-name {
+    font-family: var(--pp-head);
+    font-weight: 300;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pp-navy);
+    overflow-wrap: anywhere;
+  }
+  .pp-code {
+    font-family: var(--pp-head);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--pp-soft);
+  }
+
+  .pp-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    min-height: 2.75rem;
+    font-size: 0.85rem;
+    color: var(--pp-blue);
+    border-bottom: 1px solid transparent;
+    align-self: flex-start;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .pp-wa svg {
+    flex: none;
+    color: var(--pp-green);
+  }
+  .pp-wa:hover {
+    color: var(--pp-navy);
+    border-color: var(--pp-line);
+  }
+  .pp-wa-primary {
+    justify-content: center;
+    align-self: stretch;
+    min-height: 3.25rem;
+    margin-top: 2rem;
+    padding-inline: 1.5rem;
+    background: var(--pp-blue);
+    color: var(--pp-paper);
+    font-size: 0.95rem;
+  }
+  .pp-wa-primary svg {
+    color: var(--pp-paper);
+  }
+  .pp-wa-primary:hover {
+    background: var(--pp-navy);
+    color: var(--pp-paper);
+  }
+
+  .pp-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 4rem;
+  }
+  .pp-state {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: 4rem;
+    color: var(--pp-soft);
+    font-size: 1.05rem;
+  }
+
+  /* ───── Detail dialog ───── */
+  .pp-dialog {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    background: var(--pp-paper);
+    color: var(--pp-navy);
+    font-family: var(--pp-body);
+    overscroll-behavior: contain;
+  }
+  .pp-dialog[open] {
+    animation: pp-in 0.45s var(--ease-long);
+  }
+  .pp-dialog::backdrop {
+    background: color-mix(in srgb, var(--pp-navy) 55%, transparent);
+  }
+  @keyframes pp-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-dialog[open] {
+      animation: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .pp-dialog {
+      margin: auto;
+      width: min(72rem, calc(100% - 4rem));
+      height: auto;
+      max-height: calc(100dvh - 4rem);
+    }
+  }
+  .pp-dialog-body {
+    position: relative;
+    display: grid;
+  }
+  @media (min-width: 900px) {
+    .pp-dialog-body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      max-height: calc(100dvh - 4rem);
+    }
+  }
+  .pp-close {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: color-mix(in srgb, var(--pp-paper) 88%, transparent);
+    border: 1px solid var(--pp-line);
+    color: var(--pp-navy);
+    cursor: pointer;
+  }
+  .pp-close:hover {
+    border-color: var(--pp-navy);
+  }
+
+  .pp-gallery {
+    min-width: 0;
+    background: #fff;
+  }
+  .pp-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pp-track::-webkit-scrollbar {
+    display: none;
+  }
+  .pp-slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+    padding: 6%;
+  }
+  @media (min-width: 900px) {
+    .pp-slide {
+      aspect-ratio: auto;
+      height: min(36rem, calc(100dvh - 4rem - 7.5rem));
+    }
+  }
+  .pp-gallery-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-top: 1px solid var(--pp-line);
+  }
+  .pp-gallery-nav button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--pp-navy);
+    cursor: pointer;
+  }
+  :root[dir="rtl"] .pp-flip {
+    transform: scaleX(-1);
+  }
+  .pp-gallery-count {
+    min-width: 4rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--pp-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .pp-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 1rem 1rem;
+  }
+  .pp-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+  .pp-thumbs button {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--pp-line);
+    background: #fff;
+    opacity: 0.6;
+    cursor: pointer;
+    transition:
+      opacity 0.3s,
+      border-color 0.3s;
+  }
+  .pp-thumbs button[aria-current="true"] {
+    opacity: 1;
+    border-color: var(--pp-navy);
+  }
+  .pp-thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .pp-info {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem var(--gutter) 3rem;
+  }
+  @media (min-width: 900px) {
+    .pp-info {
+      padding: 4.5rem 3rem 3rem;
+      overflow-y: auto;
+    }
+  }
+  .pp-dialog-name {
+    margin-top: 0.5rem;
+    font-family: var(--pp-head);
+    font-weight: 300;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  :root[dir="rtl"] .pp-dialog-name {
+    text-align: end;
+    align-self: flex-end;
+  }
+  .pp-facts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--pp-line);
+    font-size: 0.9rem;
+  }
+  .pp-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .pp-facts dt {
+    color: var(--pp-soft);
+  }
+  .pp-facts dd.ltr {
+    font-family: var(--pp-head);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .pp-desc {
+    margin-top: 1.75rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: color-mix(in srgb, var(--pp-navy) 80%, transparent);
+    white-space: pre-line;
+  }
+  .pp-desc-note {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--pp-soft);
+  }
+  .pp-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--pp-soft);
+  }
+  .pp-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--pp-line);
+    border-top-color: var(--pp-blue);
+    border-radius: 50%;
+    animation: pp-spin 0.9s linear infinite;
+  }
+  @keyframes pp-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .pp-text-btn {
+    min-height: 2.75rem;
+    color: var(--pp-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+}
+
+/* Item names and codes are Latin: they keep their spaced capitals on the Arabic page too.
+   Same layer as the site's Arabic rule (no letter-spacing or uppercase in Arabic), more specific. */
+@layer components {
+  :root[lang="ar"] .pp-name,
+  :root[lang="ar"] .pp-dialog-name {
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+  }
+  :root[lang="ar"] .pp-dialog-name {
+    letter-spacing: 0.12em !important;
+  }
+  :root[lang="ar"] .pp-code,
+  :root[lang="ar"] .pp-facts dd.ltr {
+    letter-spacing: 0.08em !important;
+  }
+}

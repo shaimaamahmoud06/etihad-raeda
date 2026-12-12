@@ -1,0 +1,78 @@
+/* ═══════════════════════════ Clients page (Dec 11) ═══════════════════════════
+   Every client logo, by group, on a hairline grid. Data: src/content/pages/clients.ts. */
+@layer components {
+  .cl-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+  .cl-jump a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    color: color-mix(in oklab, var(--tone-fg) 75%, transparent);
+    transition: color 0.5s;
+  }
+  .cl-jump a:hover,
+  .cl-jump a:focus-visible {
+    color: var(--tone-fg);
+  }
+  .cl-group {
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+  /* The grid draws its hairlines with the cells' own borders: each cell has a right/bottom line,
+     the grid a top/left one, so lines never double. */
+  .cl-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block-start: 1px solid color-mix(in oklab, var(--tone-fg) 12%, transparent);
+    border-inline-start: 1px solid color-mix(in oklab, var(--tone-fg) 12%, transparent);
+  }
+  @media (min-width: 640px) {
+    .cl-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .cl-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1280px) {
+    .cl-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .cl-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1rem, 2.2vw, 1.75rem);
+    border-block-end: 1px solid color-mix(in oklab, var(--tone-fg) 12%, transparent);
+    border-inline-end: 1px solid color-mix(in oklab, var(--tone-fg) 12%, transparent);
+    transition: background-color 0.6s;
+  }
+  .cl-cell:hover {
+    background-color: color-mix(in oklab, var(--tone-fg) 3%, transparent);
+  }
+  .cl-logo {
+    display: grid;
+    place-items: center;
+    height: clamp(6.5rem, 11vw, 8.5rem);
+  }
+  .cl-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .cl-name {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    text-align: center;
+    color: color-mix(in oklab, var(--tone-fg) 70%, transparent);
+  }
+  :root[lang="ar"] .cl-name {
+    font-size: 0.85rem;
+  }
+}

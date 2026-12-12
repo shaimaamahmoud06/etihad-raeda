@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { emails, salesPhone } from "@/content/global";
-import { register } from "@/content/pages/home";
+import { homeRow, type ClientLogo } from "@/content/pages/clients";
 import { page } from "@/content/pages/start-a-project";
 import type { Locale } from "@/content/types";
 import { localePath } from "@/lib/format";
@@ -25,12 +25,10 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/start-a-
   };
 }
 
-/** Up to 7 confirmed names (not flagged verify), at most 2 per group, in register order. */
+/** Up to maxNames client names, at most perGroup from each homepage marquee row. */
 function clientStrip() {
-  const out: typeof register.groups[number]["names"] = [];
-  for (const g of register.groups) {
-    out.push(...g.names.filter((n) => !n.verify).slice(0, page.panel.perGroup));
-  }
+  const out: ClientLogo[] = [];
+  for (const row of [1, 2] as const) out.push(...homeRow(row).slice(0, page.panel.perGroup));
   return out.slice(0, page.panel.maxNames);
 }
 
@@ -63,8 +61,7 @@ export default async function StartAProjectPage({ params }: PageProps<"/[locale]
           <ul className="border-t border-fg/15">
             {names.map((n) => (
               <li
-                key={n.name.en}
-                lang={n.latin && l === "ar" ? "en" : undefined}
+                key={n.id}
                 className="display border-b border-fg/10 py-3 text-[1.15rem] text-fg/85 [:root[lang=ar]_&]:text-[1rem]"
               >
                 {n.name[l]}

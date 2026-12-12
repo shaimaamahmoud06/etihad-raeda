@@ -1,0 +1,15 @@
+{
+ "_note": "One cover per category on /products: a real product from that category (legacy id). fit: cover = photo cropped to 4:3, contain = cut-out on white, whole. position: sharp crop focus. Change a cover here, then run npm run products:covers.",
+ "executive-offices": { "legacy_id": 366, "fit": "cover", "position": "centre" },
+ "head-of-department-offices": { "legacy_id": 283, "fit": "cover", "position": "centre" },
+ "staff-offices": { "legacy_id": 116, "fit": "cover", "position": "centre" },
+ "chairs": { "legacy_id": 69, "fit": "contain", "position": "centre" },
+ "sofas": { "legacy_id": 284, "fit": "cover", "position": "centre" },
+ "waiting-area": { "legacy_id": 188, "fit": "cover", "position": "centre" },
+ "meeting-tables": { "legacy_id": 125, "fit": "cover", "position": "centre" },
+ "storage-units": { "legacy_id": 140, "fit": "cover", "position": "centre" },
+ "workstations": { "legacy_id": 136, "fit": "cover", "position": "centre" },
+ "presidential-office": { "legacy_id": 270, "fit": "cover", "position": "centre" },
+ "counters": { "legacy_id": 273, "fit": "contain", "position": "centre" },
+ "carpet-tiles": { "legacy_id": 358, "fit": "cover", "position": "centre" }
+}

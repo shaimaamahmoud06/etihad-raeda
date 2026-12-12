@@ -6,7 +6,11 @@
     "dev": "next dev --port 3100",
     "build": "next build",
     "start": "next start",
-    "check": "tsc --noEmit && eslint src && echo \"All good: no problems found.\""
+    "check": "tsc --noEmit && eslint src && echo \"All good: no problems found.\"",
+    "photos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/project-photos.mjs",
+    "logos": "node scripts/client-logos.mjs",
+    "products": "node scripts/products-import.mjs",
+    "products:covers": "node scripts/products-covers.mjs"
   },
   "dependencies": {
     "@gsap/react": "~2.1.2",

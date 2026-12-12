@@ -12,7 +12,8 @@ import { chapterMotions } from "./motions";
    Server markup is always the final visible state; motion only adds the journey. */
 
 type Props = {
-  name: ChapterName;
+  /** A homepage chapter, or any other page section (it then uses the shared presets only). */
+  name: ChapterName | "projects" | "clients-page" | "products-page";
   tone: Tone;
   prevTone?: Tone;
   labelledBy: string;
@@ -35,7 +36,7 @@ export function ChapterShell({ name, tone, prevTone, labelledBy, depth, classNam
         markMotionReady();
         colourHandOff(section, tone, prevTone);
         // The chapter's own choreography first (some chapters pin themselves).
-        const own = chapterMotions[name]?.(section);
+        const own = chapterMotions[name as ChapterName]?.(section);
         const revertPresets = applyPresets(section);
         if (depth) depthExit(section);
         scheduleRefresh();

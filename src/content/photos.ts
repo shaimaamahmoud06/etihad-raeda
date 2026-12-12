@@ -127,6 +127,27 @@ export const photos = {
     mood: "ink",
     verify: "Night shot of the new storefront; is it separate from Hay Al-Andalus?",
   },
+  genFirst: {
+    dsc: null,
+    subject: { ar: "الجيل الأول: المؤسس والمتجر الأول", en: "First generation: the founder and the first store" },
+    status: "none",
+    mood: "walnut",
+    verify: "An archive photo of the founder or the 1964 store.",
+  },
+  genSecond: {
+    dsc: null,
+    subject: { ar: "الجيل الثاني", en: "Second generation" },
+    status: "none",
+    mood: "oak",
+    verify: "A photo of the second generation at work.",
+  },
+  genThird: {
+    dsc: null,
+    subject: { ar: "الجيل الثالث", en: "Third generation" },
+    status: "none",
+    mood: "ink",
+    verify: "A present-day portrait.",
+  },
 } satisfies Record<string, Photo>;
 
 export type PhotoName = keyof typeof photos;

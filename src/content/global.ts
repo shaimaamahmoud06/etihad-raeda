@@ -8,15 +8,15 @@ export const brand = {
   short: { ar: "الاتحاد الرائدة", en: "Etihad Raeda" } as L,
   /** The Latin lockup line under the wordmark, as in the brand book. */
   lockupSub: "Office Furniture",
-  seal: { ar: "منذ ١٩٦٤", en: "Since 1964" } as L,
-  sealCity: { ar: "منذ ١٩٦٤ · طرابلس", en: "Since 1964 · Tripoli" } as L,
+  seal: { ar: "منذ 1964", en: "Since 1964" } as L,
+  sealCity: { ar: "منذ 1964 · طرابلس", en: "Since 1964 · Tripoli" } as L,
   founded: 1964,
   homeLabel: { ar: "الاتحاد الرائدة، الصفحة الرئيسية", en: "Etihad Raeda, home" } as L,
 };
 
 export const meta = {
   homeTitle: {
-    ar: "الاتحاد الرائدة للأثاث المكتبي | منذ ١٩٦٤",
+    ar: "الاتحاد الرائدة للأثاث المكتبي | منذ 1964",
     en: "Etihad Raeda Office Furniture | Since 1964",
   } as L,
   homeDescription: {
@@ -29,13 +29,18 @@ export const meta = {
 
 export type MenuItem = { label: L; href: string };
 
+/** The header menu: exactly these 5 (Nov 29 revision). The same list is the mobile menu. */
 export const menu: MenuItem[] = [
+  { label: { ar: "الرئيسية", en: "Homepage" }, href: "/" },
   { label: { ar: "المشاريع", en: "Projects" }, href: "/projects" },
-  { label: { ar: "للمؤسسات", en: "Institutions" }, href: "/institutions" },
-  { label: { ar: "مسيرتنا", en: "Heritage" }, href: "/heritage" },
-  { label: { ar: "لمكتبك", en: "Your Office" }, href: "/your-office" },
-  { label: { ar: "صالة العرض", en: "Showroom" }, href: "/showroom" },
+  { label: { ar: "المنتجات", en: "Products" }, href: "/products" },
+  { label: { ar: "العملاء", en: "Clients" }, href: "/clients" },
+  { label: { ar: "تواصل معنا", en: "Contact Us" }, href: "/contact" },
 ];
+
+/** The gold "Start a project" button beside the menu. It is not one of the 5 menu items;
+    set to false if the client wants nothing in the header but the 5 items and the language switch. */
+export const headerButton = true;
 
 export const phones = [
   { number: "+218 93 555 6660", tel: "+218935556660", whatsapp: true },
@@ -87,7 +92,7 @@ export const socials = [
 /** Footer headings were not in copy deck v1. They need the copywriter's review. */
 export const footer = {
   line: {
-    ar: "الاتحاد الرائدة للأثاث المكتبي — منذ ١٩٦٤، طرابلس، ليبيا.",
+    ar: "الاتحاد الرائدة للأثاث المكتبي — منذ 1964، طرابلس، ليبيا.",
     en: "Etihad Raeda Office Furniture — since 1964, Tripoli, Libya.",
   } as L,
   visit: { ar: "زُرنا", en: "Visit" } as L,
@@ -96,7 +101,7 @@ export const footer = {
   follow: { ar: "تابعنا", en: "Follow" } as L,
   maps: { ar: "خرائط Google", en: "Google Maps" } as L,
   whatsappTag: { ar: "واتساب", en: "WhatsApp" } as L,
-  rights: { ar: "© ٢٠٢٦ جميع الحقوق محفوظة", en: "© 2026 All rights reserved" } as L,
+  rights: { ar: "© 2026 جميع الحقوق محفوظة", en: "© 2026 All rights reserved" } as L,
 };
 
 export const labels = {
