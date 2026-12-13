@@ -14,10 +14,11 @@ export function Drawing({ locale }: ChapterProps) {
       <div className="shell grid w-full gap-y-5 sm:gap-y-8 lg:grid-cols-12 lg:gap-x-8">
         <div className="lg:col-span-4 lg:row-start-1 lg:self-end">
           <p className="eyebrow text-accent">{d.eyebrow[locale]}</p>
-          <h2 id="ch-drawing-title" data-reveal="" className="display t-h2 mt-5 max-w-[16ch]">
-            {d.headline[locale]}
+          <h2 id="ch-drawing-title" data-reveal="" className="display t-h2 mt-5 lg:text-[calc(var(--fs-h2)*0.78)]">
+            <span className="block">{d.headline[locale]}</span>{" "}
+            <span className="mt-1 block text-[1.2em] leading-[1.15]">{d.headlineSecond[locale]}</span>
           </h2>
-          <p data-reveal="" className="mt-6 hidden text-fg/75 sm:block">
+          <p data-reveal="" className="mt-6 max-w-[34ch] text-fg/75">
             {d.intro[locale]}
           </p>
         </div>
@@ -43,9 +44,6 @@ export function Drawing({ locale }: ChapterProps) {
                 </li>
               ))}
             </ol>
-            <p data-plan-note="" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="mt-3 text-[0.68rem] text-fg/50">
-              {d.smallPrint[locale]}
-            </p>
           </figcaption>
         </figure>
       </div>

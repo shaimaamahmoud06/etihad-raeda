@@ -126,16 +126,6 @@ export const projectList: ProjectEntry[] = [
     sourceFolder: "مبنى السمكة - المدينة الأمنية",
   },
   {
-    slug: "italian-branch",
-    name: { ar: "الفرع الإيطالي" },
-    cover: "DSC05358",
-    photos: [
-      "DSC05358", "DSC05352", "DSC05399", "DSC05389", "DSC05436", "DSC05444", "DSC05494", "DSC05508",
-      "DSC05418", "DSC05433", "DSC05393", "DSC05410", "DSC05466", "DSC05467", "DSC05361",
-    ],
-    sourceFolder: "الفرع الإيطالي",
-  },
-  {
     slug: "foreign-ministry",
     name: { ar: "وزارة الخارجية" },
     cover: "DSC01318",
