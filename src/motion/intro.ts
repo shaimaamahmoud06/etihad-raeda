@@ -14,8 +14,12 @@ export function introDelay(): number {
   return Math.max(intro.minDelay, intro.hold + intro.heroOffset - elapsed);
 }
 
-/** The inline script that runs in <head> before anything is painted (§5.2). */
+/** The inline script that runs in <head> before anything is painted (§5.2).
+    Its first line removes the "hosted on Netlify" comment (and the line break before it) that
+    Netlify's free plan injects into <head>: React found the extra nodes there and threw away the
+    server HTML on every page (minified error #418). Measured 13 Dec 2026 through a stripping proxy. */
 export const HEAD_SCRIPT = `(function(){var d=document.documentElement;
+for(var n=document.head.firstChild,s=document.currentScript;n&&n!==s;){var x=n.nextSibling;if(n.nodeType===8||(n.nodeType===3&&!n.data.trim()))n.parentNode.removeChild(n);n=x;}
 try{if(sessionStorage.getItem('er-intro'))d.classList.add('intro-seen');else sessionStorage.setItem('er-intro','1');}catch(e){}
 if(/[?&]motion=reduce(&|$)/.test(location.search)){d.classList.add('force-reduce');d.classList.remove('js-motion');return;}
 var mq=window.matchMedia('(prefers-reduced-motion: no-preference)');
