@@ -4,6 +4,7 @@ import type { Locale } from "@/content/types";
 import { Opening } from "./opening/Opening";
 import { Statement } from "./statement/Statement";
 import { Clients } from "./clients/Clients";
+import { ProjectsBanner } from "./projectsBanner/ProjectsBanner";
 import { Generations } from "./generations/Generations";
 import { SelectedWork } from "./selectedWork/SelectedWork";
 import { Drawing } from "./drawing/Drawing";
@@ -25,6 +26,7 @@ export const registry: Record<ChapterName, Entry> = {
   opening: { Component: Opening, depth: false },
   statement: { Component: Statement, depth: true },
   clients: { Component: Clients, depth: true },
+  projectsBanner: { Component: ProjectsBanner, depth: false },
   generations: { Component: Generations, depth: true },
   selectedWork: { Component: SelectedWork, depth: true },
   drawing: { Component: Drawing, depth: false },

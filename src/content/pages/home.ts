@@ -22,6 +22,7 @@ export const allChapters = [
   "opening",
   "statement",
   "clients",
+  "projectsBanner",
   "selectedWork",
   "generations",
   "drawing",
@@ -41,6 +42,7 @@ export const chapterOrder: readonly ChapterName[] = [
   "opening", //       1. Screen 1: the showroom at night (looping film), headline, two buttons.
   "statement", //     1b. Who we are: one sentence and three pillars, on the brand blue.
   "clients", //       2. Two rows of client logos, gliding.
+  "projectsBanner", // 2b. A full-width photo with «المشاريع» set huge in its empty lower-left floor.
   "selectedWork", //  3. Three projects + "see all projects".
   // "generations", //   Three Generations (hidden 12 Dec).
   "drawing", //       4. Planning & design: the executive office plan.
@@ -163,6 +165,25 @@ export const generations = {
   ] as Generation[],
 };
 
+/* ── 2b. Projects banner ──────────────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "2b. Projects banner". Added 13 Dec 2026 (client):
+   a project photo, full width and uncropped at every screen size, with one word set large in
+   white on the empty carpet at its lower left, editorial style, no box behind it; a faint navy
+   fade under the word keeps it readable. Restyled the same day (client): white, lighter, inset. */
+export const projectsBanner = {
+  tone: "white" as Tone,
+  word: { ar: "المشاريع", en: "Projects" } as L,
+  photo: {
+    /** Made from the client's photo (2000×1333) on 13 Dec. Shown whole at every width. */
+    desktop: [960, 1600, 2000].map((w) => ({ src: `/photos/projects-banner/atrium-${w}.webp`, w })),
+    alt: {
+      ar: "ردهة واسعة بقبة زجاجية وأعمدة بيضاء، مؤثثة بمقاعد جلدية وكرسي أزرق",
+      en: "A wide atrium under a glass dome with white columns, furnished with leather lounge chairs and a blue chair",
+    } as L,
+  },
+  verify: "Which project this atrium is, so the photo can link to its gallery." as Verify,
+};
+
 /* ── 3. Selected projects ──────────────────────────────────────────────────
    Plain-English brief: docs/HOMEPAGE.md → "3. Selected projects".
    The projects themselves live in src/content/pages/projects.ts. The homepage shows the ones
@@ -193,10 +214,14 @@ export const selectedWork = {
 export const drawing = {
   tone: "stone" as Tone,
   eyebrow: { ar: "التخطيط والتصميم", en: "Planning & Design" } as L,
-  headline: { ar: "لكل مساحة تكوينها الخاص.", en: "Every space has its own composition." } as L,
+  /* 13 Dec (client): speaks to someone furnishing one office, not only institutions. Two lines;
+     the second is set slightly larger (Drawing.tsx). Was «لكل مساحة تكوينها الخاص.» */
+  headline: { ar: "المعيار الذي نبني به للوزارات", en: "The standard we build to for ministries," } as L,
+  headlineSecond: { ar: "بمقاس مكتبك.", en: "to the measure of your office." } as L,
+  /** 13 Dec (client), replaces the old intro line. Shown at every width. */
   intro: {
-    ar: "نبدأ بفهم أبعاد المكان وطريقة استخدامه، ثم ندرس توزيع الأثاث والعناصر التي تجعل المساحة متكاملة.",
-    en: "We begin by understanding the space and how it will be used, then consider the placement of furniture and the elements that bring it together.",
+    ar: "أحضِر مقاسات مكتبك، ونرسم مخططه معك قبل أن تختار أي قطعة.",
+    en: "Bring your office's measurements, and we'll draw its plan with you before you choose a single piece.",
   } as L,
   steps: [
     {
@@ -226,16 +251,12 @@ export const drawing = {
     { ar: "منطقة الجلوس", en: "Seating Area" },
     { ar: "جدار الرخام", en: "Marble Wall" },
   ] as L[],
-  smallPrint: {
-    ar: "مخطط توضيحي، وليس رسماً هندسياً معتمداً.",
-    en: "Indicative plan; not a survey drawing.",
-  } as L,
   planLabel: {
     ar: "مخطط أرضي لمكتب تنفيذي: المكتب وكرسيّا الزوار وجدار الرخام في طرف، وستة مقاعد حول طاولة قهوة في الطرف الآخر.",
     en: "Floor plan of an executive office: the desk, two visitor chairs and the marble wall at one end, six armchairs around a coffee table at the other.",
   } as L,
   verify:
-    "The room's measurements are estimates from photos (the 3D project has no tape measurements). Confirm the four steps match how the company works, especially step 04 (is there a formal sign-off?)." as Verify,
+    "The room's measurements are estimates from photos (the 3D project has no tape measurements). Confirm the four steps match how the company works, especially step 04 (is there a formal sign-off?). Confirm the showroom really draws a plan with walk-in customers who bring measurements (the intro promises it)." as Verify,
 };
 
 /* ── 4b. The descent (10 Dec 2026) ─────────────────────────────────────────
@@ -329,7 +350,7 @@ export const showroom = {
     en: "Good furniture is chosen by touch. Visit our showroom in Hay Al-Andalus, Tripoli.",
   } as L,
   details: [
-    { ar: "[ساعات العمل]", en: "[hours]", pending: true, verify: "Opening hours." },
+    { ar: "من 9 صباحًا حتى 10 مساءً", en: "Open 9 am to 10 pm" },
     { ar: "قرب جامع الشريف", en: "Near Al-Sharif Mosque" },
   ] as PendingText[],
   directions: { ar: "احصل على الاتجاهات", en: "Get directions" } as L,
@@ -350,6 +371,7 @@ export const chapterTones: Record<ChapterName, Tone> = {
   opening: opening.tone,
   statement: statement.tone,
   clients: clients.tone,
+  projectsBanner: projectsBanner.tone,
   generations: generations.tone,
   selectedWork: selectedWork.tone,
   drawing: drawing.tone,
