@@ -15,7 +15,7 @@ export function Intro({ locale }: { locale: Locale }) {
           <Monogram size="100%" strokeWidth={2} />
         </span>
         {locale === "ar" ? (
-          <span className="intro-name font-display text-[1.6rem] leading-tight">{brand.short.ar}</span>
+          <span className="intro-name font-display font-light text-[1.6rem] leading-tight">{brand.short.ar}</span>
         ) : (
           <span className="intro-name font-lockup text-[0.95rem] font-normal uppercase tracking-[0.42em]">{brand.short.en}</span>
         )}

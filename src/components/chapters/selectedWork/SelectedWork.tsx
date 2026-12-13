@@ -22,7 +22,7 @@ export function SelectedWork({ locale }: ChapterProps) {
         </p>
         <div data-rule="" aria-hidden="true" className="mt-8 h-px bg-fg/15" />
 
-        <ul className="mt-14 grid gap-y-24 lg:mt-20 lg:gap-y-40">
+        <ul className="mt-14 grid gap-y-16 lg:mt-20 lg:gap-y-28">
           {items.map((p, i) => (
             <li key={p.slug}>
               <FeaturedProject project={p} index={i} total={items.length} locale={locale} mode="home" />

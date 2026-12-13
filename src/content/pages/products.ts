@@ -3,22 +3,24 @@ import type { L } from "../types";
 /* /products: the page's words. The items themselves come from lib/products/data.ts.
    Heading and intro rewritten 12 Dec 2026 (homepage revision): direct and catalogue-like, and
    deliberately not the same words as the homepage's collections section, which leads here.
-   "Twelve categories" is true of the catalogue today; change it if the category count changes.
    Needs the copywriter's review. Approved CTAs only (brand book). */
 
 export const productsPage = {
   title: { ar: "المنتجات", en: "Products" } as L,
+  /** The opening word, drawn big with the chair in front (13 Dec, from the client's
+      products-mobile-v3 design). The Arabic is stretched with tatweel (ـ), never letter-spacing;
+      screen readers get `title` instead. The chair stands only on the line after «ج», never on a
+      letter (13 Dec), so that run is 7 long; the chair's place in products.css (.pp-title-chair)
+      is measured for exactly this text: re-measure it if the word changes. */
+  display: { ar: "المنــــتــــجـــــــات", en: "Products" } as L,
   heading: {
-    ar: "اثنتا عشرة فئة، من المكتب التنفيذي إلى أرضيته.",
-    en: "Twelve categories, from the executive office to its floor.",
+    ar: "كل ما يحتاجه المكتب، من المقعد إلى الأرضية.",
+    en: "Everything an office needs, from the chair to the floor.",
   } as L,
   intro: {
     ar: "تصفّح حسب الفئة، أو ابحث بالاسم أو الرمز، واسأل عن أي قطعة عبر واتساب.",
     en: "Browse by category, search by name or code, and ask about any piece on WhatsApp.",
   } as L,
-  /** {n} items, {c} categories. */
-  stats: { items: { ar: "قطعة", en: "pieces" } as L, categories: { ar: "فئة", en: "categories" } as L },
-  browse: { ar: "تصفّح المنتجات", en: "Browse the products" } as L,
 
   /** The category cards, each with a cover from a real product in it. */
   categoriesTitle: { ar: "تصفّح حسب الفئة", en: "Browse by category" } as L,

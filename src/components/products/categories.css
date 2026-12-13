@@ -8,7 +8,7 @@
   }
   .pc-title {
     font-family: var(--pp-head);
-    font-weight: 300;
+    font-weight: var(--fw-display);
     font-size: clamp(1.4rem, 2.2vw, 1.9rem);
     line-height: 1.3;
     color: var(--pp-navy);
@@ -84,7 +84,7 @@
   }
   .pc-name {
     font-family: var(--pp-head);
-    font-weight: 300;
+    font-weight: var(--fw-display);
     font-size: clamp(1rem, 1.35vw, 1.2rem);
     line-height: 1.35;
     color: var(--pp-navy);

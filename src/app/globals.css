@@ -20,6 +20,7 @@
   --font-display: var(--ff-display);
   --font-body: var(--ff-body);
   --font-label: var(--ff-label);
+  --font-num: var(--ff-num);
   --font-lockup: var(--ff-lockup);
 }
 
@@ -40,8 +41,11 @@
     background: var(--c-stone);
     color: var(--c-ink);
     font-family: var(--ff-body);
+    font-weight: var(--fw-body);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
+    /* Only the four loaded faces render: never a faked bold or italic. */
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -55,16 +59,20 @@
     outline: 2px solid var(--c-gold);
     outline-offset: 3px;
   }
-  [data-tone^="stone"] :focus-visible {
+  [data-tone^="stone"] :focus-visible,
+  [data-tone="white"] :focus-visible {
     outline-color: var(--c-ink);
   }
   /* Nested dark panels inside an ivory page keep the gold ring. */
-  [data-tone^="stone"] [data-tone^="ink"] :focus-visible {
+  [data-tone^="stone"] [data-tone^="ink"] :focus-visible,
+  [data-tone="white"] [data-tone^="ink"] :focus-visible {
     outline-color: var(--c-gold);
   }
 
-  /* Arabic never takes letter-spacing and is never uppercase-transformed. */
-  :root[lang="ar"] * {
+  /* Arabic never takes letter-spacing (it breaks the joins) and is never uppercase-transformed.
+     Matches by language, so Latin runs marked lang="en" on the Arabic page keep their spaced
+     capitals, and Arabic marked lang="ar" on the English page (the language switch) loses them. */
+  :lang(ar) {
     letter-spacing: 0 !important;
     text-transform: none !important;
   }
@@ -125,19 +133,17 @@
 
   .display {
     font-family: var(--ff-display);
-    font-weight: 400;
+    font-weight: var(--fw-display);
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
   }
   .t-hero {
     font-size: var(--fs-hero);
-    font-weight: 300;
     line-height: var(--lh-hero);
   }
   .t-h1 {
     font-size: var(--fs-h1);
-    font-weight: 300;
   }
   .t-h2 {
     font-size: var(--fs-h2);
@@ -153,9 +159,9 @@
 
   .eyebrow {
     font-family: var(--ff-label);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.26em;
+    font-size: 0.72rem;
+    font-weight: var(--fw-label);
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     line-height: 1.4;
   }
@@ -166,9 +172,13 @@
 
   .label {
     font-family: var(--ff-label);
+    font-weight: var(--fw-label);
   }
 
+  /* Numbers, stats, counts, years, phone digits: Alexandria Bold, Western digits (lib/format.ts). */
   .num {
+    font-family: var(--ff-num);
+    font-weight: var(--fw-num);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -189,9 +199,9 @@
     border: 1px solid transparent;
     border-radius: 0;
     font-family: var(--ff-label);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-size: 0.74rem;
+    font-weight: var(--fw-label);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     line-height: 1.2;
     cursor: pointer;
@@ -201,8 +211,7 @@
       border-color 0.6s var(--ease-long);
   }
   :root[lang="ar"] .btn {
-    font-size: 0.98rem;
-    font-weight: 500;
+    font-size: 1rem;
   }
 
   /* Variants inside chapters: they follow the tone. */
@@ -491,8 +500,8 @@
     align-items: center;
     gap: 0.5rem;
     font-family: var(--ff-label);
-    font-size: 0.6rem;
-    font-weight: 600;
+    font-size: 0.62rem;
+    font-weight: var(--fw-label);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     opacity: 0.85;
@@ -514,16 +523,16 @@
   }
   .photo-subject {
     font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     line-height: 1.45;
   }
   :root[lang="ar"] .photo-subject {
     font-size: 0.95rem;
   }
   .photo-dsc {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-family: var(--ff-label);
     font-size: 0.72rem;
-    font-weight: 400;
+    letter-spacing: 0.06em;
     opacity: 0.8;
   }
   @container (max-width: 15rem) {
@@ -834,9 +843,21 @@
 @layer components {
   /* Opening (screen 1). The film is framed so the building stays in view at any screen shape
      (cover crop keeps the point 70% down the picture), and the words sit in the sky above it. */
+  .opening {
+    background: #08090c;
+  }
   .opening-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     object-position: 50% 70%;
   }
+  .opening-run {
+    display: none;
+  }
+  /* Tall screens: framing moved to components/chapters/opening/opening.css (13 Dec). */
   .opening-video {
     opacity: 0;
     transition: opacity 0.7s var(--ease-long);
@@ -844,8 +865,8 @@
   .opening-video.is-playing {
     opacity: 1;
   }
-  /* The sky zone (9 Dec). Both pictures (16:9 and 9:16) have the roofline 63% of the way down.
-     With object-fit: cover and the 70% crop above, the roofline lands at
+  /* The sky zone (9 Dec). The 16:9 picture has the roofline 63% of the way down. On wide screens,
+     with object-fit: cover and the 70% crop above, the roofline lands at
        min(63% of the height, 70% of the height − 7% of the picture's scaled height),
      the second case being a screen wider than the picture, where the top is cropped off.
      The zone runs from under the header to 1.25rem above that line (rounded up to 62% / 8% for
@@ -860,17 +881,19 @@
     bottom: calc(100cqh - var(--roof) + 1.25rem);
     container-type: size;
   }
+  /* Tall screens: the picture is not cropped (see above), so the roofline is at
+     100% − frame-b (0 since 13 Dec) − 37% of the picture's height; 38% is used for safety. */
   @media (orientation: portrait) {
     .opening-sky {
-      --roof: min(62cqh, 70cqh - 14.2cqw); /* 9:16 picture: 8% ÷ (9/16) */
+      --roof: calc(100cqh - var(--frame-b) - var(--frame-h) * 0.38);
     }
   }
   /* Type: the usual size, unless the zone is too short for it. Room is left for the buttons
      (a row from 640 px, a stack below) and their margin; the divisor is the headline's height in
      ems (lines × line-height, plus a little). */
   .opening-title {
-    font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 9.5rem) / 3.4);
-    line-height: 1.06;
+    font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 9.5rem) / 3.6);
+    line-height: 1.14;
   }
   :root[lang="ar"] .opening-title {
     font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 9.5rem) / 3.1);
@@ -890,22 +913,23 @@
       min-height: calc(3.25rem * 0.75);
       padding-inline: calc(1.75rem * 0.75);
       gap: calc(0.75rem * 0.75);
-      font-size: calc(0.72rem * 0.75);
+      /* Type is not scaled down with the box: kept readable (Brand Book 2026, 12 Dec). */
+      font-size: 0.7rem;
     }
     :root[lang="ar"] .opening-actions .btn {
-      font-size: calc(0.98rem * 0.75);
+      font-size: 0.9rem;
     }
     .opening-actions .btn svg {
       width: calc(1.375rem * 0.75);
       height: auto;
     }
     .opening-actions .link-line {
-      font-size: 0.75em;
+      font-size: 0.875em;
     }
   }
   @media (min-width: 640px) {
     .opening-title {
-      font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 6rem) / 3.4);
+      font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 6rem) / 3.6);
     }
     :root[lang="ar"] .opening-title {
       font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 6rem) / 3.1);
@@ -1012,63 +1036,7 @@
 }
 
 @layer components {
-  /* The drawing. Strokes stay about one screen pixel thin. */
-  .plan {
-    --plan-stroke: 46px;
-    stroke-width: var(--plan-stroke);
-    max-height: calc(100svh - var(--header-h) - 15rem);
-  }
-  @media (min-width: 640px) {
-    .plan {
-      --plan-stroke: 30px;
-    }
-  }
-  @media (min-width: 1024px) {
-    .plan {
-      --plan-stroke: 24px;
-      max-height: calc(100svh - var(--header-h) - 7rem);
-    }
-  }
-  .plan path[pathLength] {
-    stroke-dasharray: 1;
-  }
-  .plan-text {
-    font-family: var(--ff-label);
-  }
-  .plan-room-name {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .plan-marker {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .plan-pen {
-    display: none;
-  }
-  .js-motion .plan-pen {
-    display: inline;
-  }
-  .plan-ruler {
-    background:
-      repeating-linear-gradient(to right, color-mix(in srgb, var(--fg) 34%, transparent) 0 1px, transparent 1px 48px) top / 100% 100% no-repeat,
-      repeating-linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent) 0 1px, transparent 1px 8px) bottom / 100% 45% no-repeat;
-  }
-
-  /* Start states, only while motion will run. */
-  .js-motion .plan path[pathLength] {
-    stroke-dashoffset: 1;
-  }
-  .js-motion .plan [data-plan-wall] {
-    fill-opacity: 0;
-  }
-  .js-motion .plan [data-plan-label],
-  .js-motion .plan [data-plan-fig],
-  .js-motion .plan [data-plan-hatch],
-  .js-motion .plan [data-plan-marker],
-  .js-motion [data-plan-note] {
-    opacity: 0;
-  }
+  /* The drawing's plan styles: src/components/chapters/drawing/plan.css. */
   .js-motion .plan-steps > li {
     grid-area: 1 / 1;
   }

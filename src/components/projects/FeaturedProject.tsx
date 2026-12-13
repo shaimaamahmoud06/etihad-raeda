@@ -28,18 +28,16 @@ export function FeaturedProject({
   const name = nameIn(p, locale);
   const arabicName = nameIsArabic(p, locale);
   const n = twoDigit(index + 1, locale);
-  const count = fill(projects.photoCount[locale], { n: p.count });
   const accent = p.name.en && locale === "ar" ? p.name.en : fill(projects.accent[locale], { n });
   const href = mode === "home" ? { pathname: "/projects", hash: p.slug } : `/projects/${p.slug}`;
 
   return (
     <article className="fp" data-mode={mode} data-variant={index % 3} {...(mode === "index" ? { id: p.slug } : {})}>
-      <Link href={href} className="fp-link" aria-label={`${name} — ${count}`}>
+      <Link href={href} className="fp-link" aria-label={name}>
         <div className="fp-meta label num" aria-hidden="true">
           <span>
             {n} <span className="fp-meta-of">/ {twoDigit(total, locale)}</span>
           </span>
-          <span>{count}</span>
         </div>
 
         <div className="fp-stage">
@@ -76,7 +74,6 @@ export function FeaturedProject({
               {name}
             </span>
             <span className="fp-card-row label num">
-              {count}
               <Arrow />
             </span>
           </div>

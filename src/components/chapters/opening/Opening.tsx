@@ -3,21 +3,21 @@ import { opening } from "@/content/pages/home";
 import { SplitWords } from "@/components/ui/SplitWords";
 import { Arrow } from "@/components/ui/Arrow";
 import type { ChapterProps } from "../registry";
+import "./opening.css";
 
 /* 1. Opening (screen 1): the showroom at night, a 3-second film that loops without a seam.
    Only the headline and two buttons, centred in the night sky above the building, never over it. The poster (the
    film's first frame) paints at once; the film takes over when it plays, and the swap can't be
-   seen because they are the same picture. Wide screens get the 16:9 film, tall screens the 9:16.
+   seen because they are the same picture. Every screen gets the 16:9 film (13 Dec): on tall
+   screens it is shrunk so the whole building shows with sky on both sides, and its sky and road
+   run on into plain night above and dark ground below (globals.css → "Opening").
    Brief: docs/HOMEPAGE.md → "1. Opening". */
 export function Opening({ locale }: ChapterProps) {
   const o = opening;
   const f = o.film;
   return (
-    <div className="opening relative h-svh min-h-[36rem] overflow-hidden bg-[#08090c]">
-      <picture>
-        <source media="(orientation: portrait)" srcSet={f.phone.poster} />
-        <img src={f.desktop.poster} alt="" fetchPriority="high" className="opening-media absolute inset-0 h-full w-full object-cover" />
-      </picture>
+    <div className="opening relative h-svh min-h-[36rem] overflow-hidden">
+      <img src={f.desktop.poster} alt="" fetchPriority="high" className="opening-media" />
       <video
         data-opening-video=""
         aria-hidden="true"
@@ -26,11 +26,14 @@ export function Opening({ locale }: ChapterProps) {
         playsInline
         preload="none"
         disablePictureInPicture
-        className="opening-media opening-video absolute inset-0 h-full w-full object-cover"
+        className="opening-media opening-video"
       >
-        <source media="(orientation: portrait)" src={f.phone.video} type="video/mp4" />
         <source src={f.desktop.video} type="video/mp4" />
       </video>
+      {/* Tall screens only: the picture's own sky fades into plain night above it, and its road
+          into dark ground below it. Hidden on wide screens, where the picture fills the screen. */}
+      <div aria-hidden="true" className="opening-run opening-run-sky" />
+      <div aria-hidden="true" className="opening-run opening-run-ground" />
       <p className="sr-only">{o.filmLabel[locale]}</p>
 
       {/* A soft darkening at the very top (for the header) and the bottom (for the scroll cue).

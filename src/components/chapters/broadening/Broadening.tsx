@@ -6,11 +6,11 @@ import { SplitWords } from "@/components/ui/SplitWords";
 import { Arrow } from "@/components/ui/Arrow";
 import type { ChapterProps } from "../registry";
 
-/* 6. Products & collections: follows the 3D office, from how a space is composed to the furniture
+/* 5. Products & collections: follows the 3D office, from how a space is composed to the furniture
    for your own. Heading and one line, the three collections (each with its WhatsApp price
    question), then the button into the Products page. No prices. The full-screen photo re-scale that
    used to open it was removed 12 Dec (it belonged to the old "sized for your office" headline and
-   made three pinned scenes in a row). Brief: docs/HOMEPAGE.md → "6. Products & collections". */
+   made three pinned scenes in a row). Brief: docs/HOMEPAGE.md → "5. Products & collections". */
 export function Broadening({ locale, pageUrl }: ChapterProps) {
   const b = broadening;
   return (

@@ -17,31 +17,50 @@ import { featuredProjects, type ProjectView } from "./projects";
    written in plain English in docs/HOMEPAGE.md. Write new ideas there first.
    ════════════════════════════════════════════════════════════════════════════ */
 
-/* Order decided 12 Dec 2026 (homepage revision): who trusts us → what we built for them → how long
-   we've done it → how we think → what you can have → come and see it → talk to us. */
-export const chapterOrder = [
-  "opening", //       1. Screen 1: the showroom at night (looping film), headline, two buttons.
-  "clients", //       2. Two rows of client logos, gliding.
-  "selectedWork", //  3. Three projects + "see all projects".
-  "generations", //   4. Three Generations, compact.
-  "drawing", //       5. Planning & design: the floor plan drawing itself.
-  "descent", //       5b. From plan to place: the office in 3D, scroll-scrubbed, with a caption.
-  "broadening", //    6. Products & collections, and the way into /products.
-  "showroom", //      7. Visit the showroom.
-  "closing", //       8. The last word and the two doors.
+/** Every section that exists, shown or not. Hiding one from the page doesn't remove it here. */
+export const allChapters = [
+  "opening",
+  "statement",
+  "clients",
+  "selectedWork",
+  "generations",
+  "drawing",
+  "descent",
+  "broadening",
+  "showroom",
+  "closing",
 ] as const;
 
-export type ChapterName = (typeof chapterOrder)[number];
+export type ChapterName = (typeof allChapters)[number];
+
+/* What the homepage shows, in order. Order decided 12 Dec 2026 (homepage revision): who trusts us →
+   what we built for them → how we think → what you can have → come and see it → talk to us.
+   Three Generations was taken off the page on 12 Dec (client decision), and Products & collections
+   («لمكتبك») on 13 Dec; their words and layouts are kept below. To bring it back, put its line back in. */
+export const chapterOrder: readonly ChapterName[] = [
+  "opening", //       1. Screen 1: the showroom at night (looping film), headline, two buttons.
+  "statement", //     1b. Who we are: one sentence and three pillars, on the brand blue.
+  "clients", //       2. Two rows of client logos, gliding.
+  "selectedWork", //  3. Three projects + "see all projects".
+  // "generations", //   Three Generations (hidden 12 Dec).
+  "drawing", //       4. Planning & design: the executive office plan.
+  "descent", //       4b. From plan to place: the same office in 3D, scroll-scrubbed, with a caption.
+  // "broadening", //  5. Products & collections (hidden 13 Dec; the 3D office now carries the products button).
+  "showroom", //      6. Visit the showroom.
+  "closing", //       7. The last word and the two doors.
+];
 
 /* ── 1. Opening (screen 1) ─────────────────────────────────────────────────
    Plain-English brief: docs/HOMEPAGE.md → "1. Opening".
-   The film: a 3-second night loop of the showroom, one for wide screens and one for tall
-   (phone) screens. Files in public/opening/. The poster is the film's first frame, shown
+   The film: a 3-second night loop of the showroom. Files in public/opening/. Since 13 Dec every
+   screen uses the 16:9 one: the 9:16 phone film fills its width with the building, so it can't
+   show sky on both sides. The phone files are kept in case a wider phone render arrives. The poster is the film's first frame, shown
    instantly while the film loads (and instead of it with reduced motion or Save-Data). */
 export const opening = {
   tone: "ink-deep" as Tone,
   film: {
     desktop: { video: "/opening/night-desktop.mp4", poster: "/opening/night-desktop.jpg" },
+    /** Not shown since 13 Dec (see above). */
     phone: { video: "/opening/night-phone.mp4", poster: "/opening/night-phone.jpg" },
   },
   /** Read by screen readers; the film itself is decoration. */
@@ -56,6 +75,36 @@ export const opening = {
   secondary: { label: { ar: "تصفح المنتجات", en: "Browse products" } as L, href: "/products" },
   verify:
     "Headline punctuation: the client wrote «العظيمة .» with a space before the full stop. Shown without it. Is the building in the film their real showroom?" as Verify,
+};
+
+/* ── 1b. Statement (who we are) ───────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "1b. Statement". Added 12 Dec 2026 from the client's
+   layout: one sentence, then three short pillars, on the brand blue (#1C385E).
+   Numbers count up once when they come into view; write them as plain digits (2000, not 2,000). */
+export const statement = {
+  tone: "blue" as Tone,
+  /** Read by screen readers as the section's title; not shown. */
+  srTitle: { ar: "من نحن", en: "Who we are" } as L,
+  text: {
+    ar: "الاتحاد الرائدة هي الشريك الذي يتولّى تجهيز مقرّات الشركات والمؤسسات من الفكرة إلى التسليم، مستندةً إلى خبرة أربعة أجيال وأكثر من 2000 مشروع مكتبي.",
+    en: "Etihad Raeda is the partner that fits out the headquarters of companies and institutions from idea to handover, drawing on four generations of experience and more than 2000 office projects.",
+  } as L,
+  pillars: [
+    {
+      title: { ar: "مسؤولية واحدة", en: "One point of responsibility" } as L,
+      line: { ar: "من الفكرة إلى التصميم إلى التنفيذ.", en: "From idea to design to delivery." } as L,
+    },
+    {
+      title: { ar: "خبرة متوارثة", en: "Inherited expertise" } as L,
+      line: { ar: "أربعة أجيال في الأثاث المكتبي.", en: "Four generations in office furniture." } as L,
+    },
+    {
+      title: { ar: "سجلّ حافل", en: "A proven record" } as L,
+      line: { ar: "أكثر من 2000 مشروع و2500 عميل.", en: "More than 2000 projects and 2500 clients." } as L,
+    },
+  ],
+  verify:
+    "Approved by the user 12 Dec 2026: four generations (not three), 2000 projects / 2500 clients, and the English wording. If the hidden Generations section comes back, it must say four." as Verify,
 };
 
 /* ── 2. Clients (two-row logo marquee) ─────────────────────────────────────
@@ -76,8 +125,9 @@ export const clients = {
   all: { label: { ar: "كل عملائنا", en: "All our clients" } as L, href: "/clients" },
 };
 
-/* ── 4. Three Generations (replaces the timeline), compact ─────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "4. Three Generations".
+/* ── Three Generations: NOT ON THE HOMEPAGE since 12 Dec (client decision) ──
+   Kept so it can come back: add "generations" to chapterOrder at the top.
+   Plain-English brief: docs/HOMEPAGE.md → "Three Generations (hidden)".
    Not from the copy deck: headline and lines need the copywriter's review.
    A generation without `text` shows no line (the third one's line was removed 12 Dec).
    verify: the names, years and story of each generation, and a photo of each. */
@@ -118,9 +168,9 @@ export const generations = {
    The projects themselves live in src/content/pages/projects.ts. The homepage shows the ones
    with featured: 1, 2, 3 there, in that order. All of them are on /projects. */
 export const selectedWork = {
-  /* Dark, so the big names can sit over the photos (Dec 10). Deep ink, to stand apart from
-     the ink of "Three generations" just below. */
-  tone: "ink-deep" as Tone,
+  /* White (12 Dec, client): was deep ink. The names still read: they sit over the photos with
+     their own scrim. Pure white stands apart from the stone of the Planning section that follows. */
+  tone: "white" as Tone,
   /* 12 Dec revision. "Furnished", not "designed": the projects were furnished by Etihad Raeda. */
   headline: { ar: "مساحات جُهّزت لتؤدي دورها.", en: "Spaces furnished for the work they do." } as L,
   /** Short line under the headline, kept small so the projects lead. */
@@ -136,9 +186,9 @@ export const selectedWork = {
   },
 };
 
-/* ── 5. Planning & design (the drawing) ────────────────────────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "5. Planning & design". The drawing and the 3D office
-   below it (5b) are one story: plan → layout → the space seen whole. */
+/* ── 4. Planning & design (the drawing) ────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "4. Planning & design". The drawing and the 3D office
+   below it (4b) are one story: plan → layout → the space seen whole. */
 /* 12 Dec revision copy. Needs the copywriter's review. */
 export const drawing = {
   tone: "stone" as Tone,
@@ -166,31 +216,36 @@ export const drawing = {
       text: { ar: "نراجع الأبعاد والتفاصيل معكم قبل بدء التوريد والتنفيذ.", en: "We review dimensions and details with you before furnishing begins." },
     },
   ] as { title: L; text: L }[],
+  /* The plan (12 Dec, redrawn): the same executive office as the 3D render below it, drawn as an
+     architect's presentation board (components/chapters/drawing/Plan.tsx). Title and legend show
+     both languages on both pages, Arabic first, English smaller. */
+  planTitle: { ar: "مخطط المكتب التنفيذي", en: "Executive Office Plan" } as L,
+  /** Numbered as on the plan: 1 desk zone, 2 seating zone, 3 marble wall. */
   legend: [
-    { ar: "جدار الترافرتين خلف المكتب", en: "Travertine wall behind the desk" },
-    { ar: "طاولة اجتماعات لثمانية", en: "Meeting table for eight" },
-    { ar: "ركن الجلوس", en: "The lounge corner" },
+    { ar: "المكتب التنفيذي", en: "Executive Desk" },
+    { ar: "منطقة الجلوس", en: "Seating Area" },
+    { ar: "جدار الرخام", en: "Marble Wall" },
   ] as L[],
   smallPrint: {
-    ar: "مخطط توضيحي أُعيد رسمه من صور المشروع، وليس رسماً هندسياً معتمداً.",
-    en: "Indicative plan, redrawn from the project photographs; not a survey drawing.",
+    ar: "مخطط توضيحي، وليس رسماً هندسياً معتمداً.",
+    en: "Indicative plan; not a survey drawing.",
   } as L,
   planLabel: {
-    ar: "مخطط أرضي لجناح تنفيذي: مكتب، وقاعة اجتماعات، ومكتب مدير، واستقبال.",
-    en: "Floor plan of an executive suite: office, meeting room, office manager's room and reception.",
+    ar: "مخطط أرضي لمكتب تنفيذي: المكتب وكرسيّا الزوار وجدار الرخام في طرف، وستة مقاعد حول طاولة قهوة في الطرف الآخر.",
+    en: "Floor plan of an executive office: the desk, two visitor chairs and the marble wall at one end, six armchairs around a coffee table at the other.",
   } as L,
   verify:
-    "Ask for the real CAD plan of the executive suite (DSC07444–07522) and permission to show it. Confirm the four steps match how the company works, especially step 04 (is there a formal sign-off?)." as Verify,
+    "The room's measurements are estimates from photos (the 3D project has no tape measurements). Confirm the four steps match how the company works, especially step 04 (is there a formal sign-off?)." as Verify,
 };
 
-/* ── 5b. The descent (10 Dec 2026) ─────────────────────────────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "5b. The descent".
+/* ── 4b. The descent (10 Dec 2026) ─────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "4b. From plan to place".
    One continuous 3D move, scrubbed by scroll: the office seen from straight above like a plan,
    down through the ceiling, then a walk to the desk. Rendered in the "marble office" project
    (~/marble office, docs/RENDER_PLAN.md). Frames in public/office-descent/v2/ (desktop 1920×1080,
    phone 810×1440, 360 each, transparent AVIF + WebP fallback). A re-render goes in a new folder (v3), so cached
-   frames are never mixed with new ones. A short visible caption sits at the top (12 Dec); it
-   presents the 3D as the stage after planning, not as the drawn suite above (it is another room). */
+   frames are never mixed with new ones. A short visible caption sits at the top (12 Dec). Since the
+   plan was redrawn (12 Dec) the drawing above is this same room, so "From plan to place" is literal. */
 export const descent = {
   tone: "stone" as Tone,
   base: "/office-descent/v2",
@@ -199,6 +254,13 @@ export const descent = {
     ar: "بعد التخطيط، تكتمل الصورة: الأثاث والخامات والضوء، كلٌّ في موضعه.",
     en: "Once the plan is set, the picture is complete: furniture, materials and light, each in its place.",
   } as L,
+  /** Shown over the render late in the scroll (13 Dec, user request): a line on a solid ink panel,
+      then a button to /products in the lower part of the screen. */
+  line: {
+    ar: "كل ما يحتاجه المكتب، من المقعد إلى الأرضية.",
+    en: "Everything an office needs, from the chair to the floor.",
+  } as L,
+  cta: { label: { ar: "تصفّح المنتجات", en: "Browse products" } as L, href: "/products" },
   /** The animation's accessible description (role="img" on the stage). */
   srText: {
     ar: "مكتب بصورة ثلاثية الأبعاد: تنزل الكاميرا من منظر المخطط عبر السقف، ثم تمشي حتى المكتب.",
@@ -208,8 +270,8 @@ export const descent = {
     "Is this office a project Etihad Raeda delivered, or its own office? Does the company make 3D visualizations for clients? Until both are known, the caption claims neither. Needs the copywriter's review." as Verify,
 };
 
-/* ── 6. Products & collections ─────────────────────────────────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "6. Products & collections".
+/* ── 5. Products & collections ─────────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "5. Products & collections".
    Follows the 3D office: from how a space is composed to the furniture for your own. The chair film
    was deleted (Nov 29); the full-screen photo re-scale that opened it was removed 12 Dec. The
    collections are not matched to the furniture in the 3D render: don't link them as if they were. */
@@ -257,11 +319,10 @@ export const broadening = {
   ] as Collection[],
 };
 
-/* ── 7. Showroom ───────────────────────────────────────────────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "7. Showroom". */
+/* ── 6. Showroom ───────────────────────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "6. Showroom". */
 export const showroom = {
   tone: "stone" as Tone,
-  photo: "storefront" as PhotoName,
   headline: { ar: "لنجد ما يناسب مساحتك.", en: "Find what fits your space." } as L,
   body: {
     ar: "الأثاث الجيد يُختار باللمس. زُرنا في صالة العرض بحي الأندلس، طرابلس.",
@@ -272,12 +333,11 @@ export const showroom = {
     { ar: "قرب جامع الشريف", en: "Near Al-Sharif Mosque" },
   ] as PendingText[],
   directions: { ar: "احصل على الاتجاهات", en: "Get directions" } as L,
-  mapTag: { ar: "خريطة صالة العرض · بانتظار الموقع الدقيق", en: "Showroom map · exact pin pending" } as L,
-  verify: "Whether the new storefront is separate from Hay Al-Andalus; the exact pin." as Verify,
+  mapTag: { ar: "خريطة صالة العرض", en: "Showroom map" } as L,
 };
 
-/* ── 8. Closing ───────────────────────────────────────────────────────────
-   Plain-English brief: docs/HOMEPAGE.md → "8. Closing". */
+/* ── 7. Closing ───────────────────────────────────────────────────────────
+   Plain-English brief: docs/HOMEPAGE.md → "7. Closing". */
 export const closing = {
   tone: "ink" as Tone,
   /* 12 Dec: no longer repeats the hero, so the page ends on a step forward. */
@@ -288,6 +348,7 @@ export const closing = {
 
 export const chapterTones: Record<ChapterName, Tone> = {
   opening: opening.tone,
+  statement: statement.tone,
   clients: clients.tone,
   generations: generations.tone,
   selectedWork: selectedWork.tone,

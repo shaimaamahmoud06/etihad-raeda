@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Alexandria } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -7,7 +6,7 @@ import { routing } from "@/i18n/routing";
 import { meta } from "@/content/global";
 import { productsPage as p } from "@/content/pages/products";
 import type { Locale } from "@/content/types";
-import { formatNumber, localePath } from "@/lib/format";
+import { localePath } from "@/lib/format";
 import { getCategories, getProductCards } from "@/lib/products/data";
 import { ChapterShell } from "@/components/chapters/ChapterShell";
 import { ProductCatalogue } from "@/components/products/ProductCatalogue";
@@ -15,17 +14,11 @@ import "@/components/products/products.css";
 
 /* /products: the real catalogue (12 categories, 349 items, imported 12 Dec 2026 from the old
    raeda.ly system by npm run products). Data only through lib/products/data.ts.
-   The page opens on words, then every category as an equal card with its own cover (client,
-   12 Dec 2026: show categories with covers, don't lead with chairs). No single product leads.
-   Brand-book type and colours (Alexandria, IBM Plex Sans Arabic; blue, off-white, navy, green,
-   gold) are scoped to this page in components/products/products.css. */
-
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "700"],
-  display: "swap",
-  variable: "--font-alexandria",
-});
+   The page opens on the big word «المنتجات» with the tub chair in front of it (13 Dec 2026, the
+   client's products-mobile-v3 design), then the words, then every category as an equal card with
+   its own cover (12 Dec 2026: show categories with covers).
+   Brand-book type is site-wide (design/tokens.css); the brand-book colours (blue, off-white,
+   navy, green, gold) are scoped to this page in components/products/products.css. */
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/products">): Promise<Metadata> {
   const { locale } = await params;
@@ -56,37 +49,38 @@ export default async function ProductsPage({ params }: PageProps<"/[locale]/prod
       tone="stone"
       labelledBy="products-title"
       depth={false}
-      className={`products-page ${alexandria.variable}`}
+      className="products-page"
     >
+      <div className="pp-title shell">
+        <div className="pp-title-inner">
+          <h1 id="products-title" className="pp-title-word">
+            <span aria-hidden="true">{p.display[l]}</span>
+            <span className="sr-only">{p.title[l]}</span>
+          </h1>
+          {/* Pre-sized webp pair, so next/image adds nothing here (same as the category covers). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="pp-title-chair"
+            src="/products/hero-chair-720.webp"
+            srcSet="/products/hero-chair-360.webp 360w, /products/hero-chair-720.webp 720w"
+            sizes="(min-width: 1024px) 15rem, 24vw"
+            width={720}
+            height={983}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
+        </div>
+      </div>
+
       <div className="pp-hero shell">
         <div className="pp-hero-text">
-          <p data-reveal="" className="pp-eyebrow">
-            {p.title[l]}
-          </p>
-          <h1 id="products-title" data-reveal="" className="pp-h1">
+          <h2 data-reveal="" className="pp-h1">
             {p.heading[l]}
-          </h1>
+          </h2>
           <p data-reveal="" className="pp-lead">
             {p.intro[l]}
           </p>
-          <dl data-reveal="" className="pp-stats">
-            <div>
-              <dt className="sr-only">{p.stats.items[l]}</dt>
-              <dd>
-                <span className="pp-num">{formatNumber(cards.length, l)}</span> {p.stats.items[l]}
-              </dd>
-            </div>
-            <div aria-hidden="true" className="pp-stats-rule" />
-            <div>
-              <dt className="sr-only">{p.stats.categories[l]}</dt>
-              <dd>
-                <span className="pp-num">{formatNumber(categories.length, l)}</span> {p.stats.categories[l]}
-              </dd>
-            </div>
-          </dl>
-          <a data-reveal="" href="#categories" className="pp-btn pp-btn-primary">
-            {p.browse[l]}
-          </a>
         </div>
       </div>
 

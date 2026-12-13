@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { ChapterName } from "@/content/pages/home";
 import type { Locale } from "@/content/types";
 import { Opening } from "./opening/Opening";
+import { Statement } from "./statement/Statement";
 import { Clients } from "./clients/Clients";
 import { Generations } from "./generations/Generations";
 import { SelectedWork } from "./selectedWork/SelectedWork";
@@ -22,6 +23,7 @@ type Entry = { Component: ComponentType<ChapterProps>; depth: boolean; className
 
 export const registry: Record<ChapterName, Entry> = {
   opening: { Component: Opening, depth: false },
+  statement: { Component: Statement, depth: true },
   clients: { Component: Clients, depth: true },
   generations: { Component: Generations, depth: true },
   selectedWork: { Component: SelectedWork, depth: true },

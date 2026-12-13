@@ -89,6 +89,20 @@ export function descentMotion(section: HTMLElement) {
     },
   });
 
+  // 13 Dec: the line rises in a little past the middle of the scroll, the button a little later;
+  // both stay for the rest of the walk. Scrubbed, so scrolling back takes them away again.
+  const line = section.querySelector<HTMLElement>("[data-descent-line]");
+  const cta = section.querySelector<HTMLElement>("[data-descent-cta]");
+  const words = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: scene, start: "top top", end: "bottom bottom", scrub: 0.4 },
+  });
+  const fade = section.querySelector<HTMLElement>("[data-descent-fade]");
+  if (fade) words.fromTo(fade, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, cfg.lineAt);
+  if (line) words.fromTo(line, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.07 }, cfg.lineAt);
+  if (cta) words.fromTo(cta, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.06 }, cfg.ctaAt);
+  words.set({}, {}, 1); // the timeline spans the whole scroll, so the positions above are progress
+
   // Active from far above (so the frames are in before the visitor arrives) to a little past.
   const activeObs = new IntersectionObserver(
     ([e]) => {
@@ -114,6 +128,8 @@ export function descentMotion(section: HTMLElement) {
     dead = true;
     orientation.removeEventListener("change", onOrientation);
     activeObs.disconnect();
+    words.scrollTrigger?.kill();
+    words.revert();
     st.trigger?.kill();
     player?.destroy();
   };

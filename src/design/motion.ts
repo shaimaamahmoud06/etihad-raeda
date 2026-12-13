@@ -68,6 +68,17 @@ export const scene = {
   descent: 2.6,
 };
 
+/** The Statement section (homepage 1b): the sentence lights up word by word as it is read. */
+export const statementWords = {
+  /** How dim an unread word is (0–1). Kept well above zero so the sentence is always legible. */
+  unlit: 0.22,
+  /** Where the lighting starts and ends, as ScrollTrigger positions of the sentence. */
+  start: "top 82%",
+  end: "bottom 52%",
+  /** Smoothing of the scrub, in seconds. */
+  smooth: 0.6,
+};
+
 /** Intro timing in seconds; keep in step with --intro-* in tokens.css. */
 export const intro = {
   hold: 2.35,
@@ -118,4 +129,8 @@ export const descentPlayer = {
   activeMargin: "200% 0px 2000% 0px",
   /** Blend only true neighbours (frames 7–8 px apart on screen); never dissolve across a gap. */
   blendGap: 1,
+  /** Where, as progress through the scroll (0–1), the line over the render starts to rise in, and
+      the products button after it (13 Dec). Each takes about 0.07 of the scroll. */
+  lineAt: 0.55,
+  ctaAt: 0.7,
 };

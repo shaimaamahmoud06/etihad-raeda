@@ -83,7 +83,7 @@ export function Footer({ locale }: { locale: Locale }) {
             href="/"
             locale={other}
             lang={other}
-            className="link-line label text-[0.72rem] font-semibold tracking-[0.18em] hover:text-stone"
+            className="link-line label text-[0.72rem] font-medium tracking-[0.18em] hover:text-stone"
           >
             {labels.switchLabel[locale]}
           </Link>

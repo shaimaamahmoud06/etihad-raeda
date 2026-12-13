@@ -1,0 +1,42 @@
+/* Opening (screen 1), tall-screen framing. Its own file, imported by Opening.tsx, because the dev
+   server sometimes stops picking up globals.css edits. The rest of the hero's styles are in
+   globals.css → "Opening". */
+@layer components {
+  /* Tall screens (13 Dec): the whole building with sky on both sides. The 16:9 picture is set at
+     143% of the screen width, which makes the building (19–81% of the picture) 88% of the width,
+     and sits on the bottom edge (13 Dec: it was 12% up, over a band of plain dark ground that
+     looked odd; now its road meets the edge and runs on as the reflection in the Statement
+     section below). Above it, its sky (rgb 17 21 25 at the top edge) runs on into the same plain
+     night. */
+  @media (orientation: portrait) {
+    .opening {
+      --frame-w: 143cqw;
+      --frame-h: calc(143cqw * 9 / 16);
+      --frame-b: 0px;
+      background: #111519;
+    }
+    .opening-media {
+      inset: auto;
+      left: 50%;
+      bottom: var(--frame-b);
+      width: var(--frame-w);
+      height: var(--frame-h);
+      transform: translateX(-50%);
+    }
+    .opening-run {
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+    }
+    /* Over the top 38% of the picture (all sky): solid night at its top edge, clear lower down. */
+    .opening-run-sky {
+      bottom: calc(var(--frame-b) + var(--frame-h) * 0.62);
+      height: calc(var(--frame-h) * 0.38);
+      background: linear-gradient(to bottom, #111519, rgb(17 21 25 / 0));
+    }
+    /* No dark ground any more (13 Dec): the road reaches the bottom edge. */
+    .opening-run-ground {
+      display: none;
+    }
+  }
+}

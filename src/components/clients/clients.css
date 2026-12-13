@@ -1,22 +1,6 @@
 /* ═══════════════════════════ Clients page (Dec 11) ═══════════════════════════
    Every client logo, by group, on a hairline grid. Data: src/content/pages/clients.ts. */
 @layer components {
-  .cl-jump {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.75rem;
-  }
-  .cl-jump a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    color: color-mix(in oklab, var(--tone-fg) 75%, transparent);
-    transition: color 0.5s;
-  }
-  .cl-jump a:hover,
-  .cl-jump a:focus-visible {
-    color: var(--tone-fg);
-  }
   .cl-group {
     scroll-margin-top: calc(var(--header-h) + 2rem);
   }

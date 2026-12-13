@@ -4,11 +4,12 @@ import { PhotoSlot } from "@/components/ui/PhotoSlot";
 import { SplitWords } from "@/components/ui/SplitWords";
 import type { ChapterProps } from "../registry";
 
-/* 4. Three Generations (replaces the timeline, Nov 29), compact since 12 Dec: it backs up the
+/* Three Generations (replaces the timeline, Nov 29). NOT ON THE HOMEPAGE since 12 Dec (client
+   decision); add "generations" to chapterOrder in content/pages/home.ts to bring it back. Compact since 12 Dec: it backs up the
    projects and clients above rather than competing with them. Wide screens: three level columns,
    a landscape photo, the era in gold, a name, one line. Phones: one row per generation, a small
    photo beside the words, so all three read in about one screen. A generation without `text` shows
-   no line. No pinning, no sideways scroll. Brief: docs/HOMEPAGE.md → "4. Three Generations". */
+   no line. No pinning, no sideways scroll. Brief: docs/HOMEPAGE.md → "Three Generations (hidden)". */
 export function Generations({ locale }: ChapterProps) {
   const g = generations;
   return (

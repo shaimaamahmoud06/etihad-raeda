@@ -1,6 +1,5 @@
 /* ═══════════════════════════ Products page (Dec 12) ═══════════════════════════
-   The brand book's type and colours, scoped to /products only:
-   headings Alexandria Light 300, numbers Alexandria Bold 700, body IBM Plex Sans Arabic;
+   Type is the site-wide brand-book system (design/tokens.css); the colours are scoped here:
    blue #1C385E, off-white #F3F1EC, navy #0F2038, green #7FAFA3, gold #ECB94F (sparingly).
    No weight above 700, no heavy shadows. Mobile first. */
 /* Unlayered, so it wins over the tone colours in design/tokens.css. */
@@ -12,8 +11,9 @@
   --pp-gold: #ecb94f;
   --pp-line: color-mix(in srgb, var(--pp-navy) 14%, transparent);
   --pp-soft: color-mix(in srgb, var(--pp-navy) 62%, transparent);
-  --pp-head: var(--font-alexandria), var(--font-plex-ar), system-ui, sans-serif;
-  --pp-body: var(--font-plex-ar), system-ui, sans-serif;
+  --pp-head: var(--ff-display);
+  --pp-num: var(--ff-num);
+  --pp-body: var(--ff-body);
   --tone-bg: var(--pp-paper);
   --tone-fg: var(--pp-navy);
   --tone-accent: var(--pp-blue);
@@ -31,6 +31,75 @@
     overflow: hidden;
   }
 
+  /* ───── Opening word + chair (13 Dec, client design products-mobile-v3) ─────
+     The word is sized to the screen; everything else is in em of it, so the layout holds at
+     every width. The chair stands only in the stretched line after «ج», never over a letter.
+     Measured in Alexandria Bold (1em = the type size), from the word's left edge:
+     final «ت» 1.00em + «ا» 0.34em → the line starts at 1.335em; 7 × ـ at 0.2197em each → it
+     ends at 2.873em; centre 2.104em. Chair 1.3em wide → left 1.454em, ≈0.12em clear each side.
+     Change the text in content/pages/products.ts → display, and these numbers must be re-measured. */
+  .pp-title {
+    display: flex;
+    justify-content: center;
+    margin-block-end: clamp(2.5rem, 7vw, 6rem);
+  }
+  /* Desktop: the word, chair and shadow sit a little lower (13 Dec); the text below doesn't move. */
+  @media (min-width: 1024px) {
+    .pp-title {
+      position: relative;
+      top: 2rem;
+    }
+  }
+  .pp-title-inner {
+    --chair-w: 1.3em;
+    --chair-x: 1.454em;
+    position: relative;
+    font-size: clamp(2.5rem, 10.6vw, 8.5rem);
+    padding-block-end: 0.8em;
+  }
+  .pp-title-word {
+    position: relative;
+    z-index: 1;
+    font-family: var(--ff-num);
+    font-weight: 600; /* a step lighter than the 700 numbers face (13 Dec) */
+    font-size: 1em;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--pp-navy);
+  }
+  .pp-title-chair {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.22em;
+    left: var(--chair-x);
+    width: var(--chair-w);
+    height: auto;
+    filter: drop-shadow(0 0.04em 0.06em rgb(15 32 56 / 0.18));
+  }
+  /* The soft floor shadow under the chair. */
+  .pp-title-inner::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--chair-x) + var(--chair-w) / 2);
+    inset-block-start: 2em;
+    width: 2em;
+    height: 0.3em;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(15 32 56 / 0.3), rgb(15 32 56 / 0));
+  }
+  /* English has no stretching line, so the chair stands just after the word instead of on it;
+     the group stays centred. */
+  :root[lang="en"] .pp-title-inner {
+    --chair-x: calc(100% - var(--chair-w));
+    padding-inline-end: calc(var(--chair-w) + 0.15em);
+  }
+  :root[lang="en"] .pp-title-word {
+    letter-spacing: -0.02em;
+  }
+
   /* ───── Hero ───── */
   .pp-hero {
     display: grid;
@@ -38,23 +107,10 @@
     gap: 3rem;
     align-items: center;
   }
-  .pp-eyebrow {
-    font-family: var(--pp-body);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--pp-blue);
-  }
-  :root[lang="ar"] .pp-eyebrow {
-    font-size: 0.95rem;
-    letter-spacing: 0;
-  }
   .pp-h1 {
-    margin-top: 1.25rem;
     max-width: 18ch;
     font-family: var(--pp-head);
-    font-weight: 300;
+    font-weight: var(--fw-display);
     font-size: clamp(2rem, 4.6vw, 3.9rem);
     line-height: 1.14;
     letter-spacing: -0.01em;
@@ -73,31 +129,11 @@
     line-height: 1.8;
     color: var(--pp-soft);
   }
-  .pp-stats {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    margin-top: 2.25rem;
-    color: var(--pp-soft);
-    font-size: 0.95rem;
-  }
-  .pp-stats-rule {
-    width: 1px;
-    height: 1.75rem;
-    background: var(--pp-line);
-  }
   .pp-num {
-    font-family: var(--pp-head);
-    font-weight: 700;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
     font-variant-numeric: lining-nums tabular-nums;
     color: var(--pp-navy);
-  }
-  .pp-stats .pp-num {
-    font-size: 1.6rem;
-    margin-inline-end: 0.3rem;
-  }
-  .pp-hero .pp-btn-primary {
-    margin-top: 2.5rem;
   }
 
   /* ───── Buttons ───── */
@@ -111,7 +147,7 @@
     border: 1px solid transparent;
     font-family: var(--pp-body);
     font-size: 0.8rem;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     cursor: pointer;
@@ -123,13 +159,6 @@
   :root[lang="ar"] .pp-btn {
     font-size: 1rem;
     letter-spacing: 0;
-  }
-  .pp-btn-primary {
-    background: var(--pp-blue);
-    color: var(--pp-paper);
-  }
-  .pp-btn-primary:hover {
-    background: var(--pp-navy);
   }
   .pp-btn-line {
     border-color: var(--pp-line);
@@ -244,8 +273,8 @@
     color: var(--pp-paper);
   }
   .pp-chip-n {
-    font-family: var(--pp-head);
-    font-weight: 700;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.6;
@@ -257,8 +286,8 @@
 
   .pp-count {
     margin-top: 2rem;
-    font-family: var(--pp-head);
-    font-weight: 700;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
     color: var(--pp-soft);
@@ -340,7 +369,7 @@
   }
   .pp-name {
     font-family: var(--pp-head);
-    font-weight: 300;
+    font-weight: var(--fw-display);
     font-size: 0.92rem;
     line-height: 1.45;
     letter-spacing: 0.14em;
@@ -349,8 +378,8 @@
     overflow-wrap: anywhere;
   }
   .pp-code {
-    font-family: var(--pp-head);
-    font-weight: 700;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     color: var(--pp-soft);
@@ -575,7 +604,7 @@
   .pp-dialog-name {
     margin-top: 0.5rem;
     font-family: var(--pp-head);
-    font-weight: 300;
+    font-weight: var(--fw-display);
     font-size: clamp(1.4rem, 2.4vw, 2rem);
     line-height: 1.3;
     letter-spacing: 0.12em;
@@ -603,8 +632,8 @@
     color: var(--pp-soft);
   }
   .pp-facts dd.ltr {
-    font-family: var(--pp-head);
-    font-weight: 700;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
     letter-spacing: 0.06em;
   }
   .pp-desc {

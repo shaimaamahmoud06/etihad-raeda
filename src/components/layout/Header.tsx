@@ -86,7 +86,7 @@ export function Header({ locale, firstChapterDark }: Props) {
             <Monogram size="100%" strokeWidth={3} />
           </span>
           {locale === "ar" ? (
-            <span className="font-display text-[1.05rem] leading-tight">{brand.short.ar}</span>
+            <span className="font-display font-light text-[1.05rem] leading-tight">{brand.short.ar}</span>
           ) : (
             <span className="font-lockup text-[0.78rem] font-medium uppercase leading-tight tracking-[0.3em]">{brand.short.en}</span>
           )}
@@ -119,7 +119,7 @@ export function Header({ locale, firstChapterDark }: Props) {
             locale={other}
             aria-label={labels.switchLabel[locale]}
             lang={other}
-            className="link-line label inline-flex min-h-[44px] items-center text-[0.72rem] font-semibold tracking-[0.18em]"
+            className="link-line label inline-flex min-h-[44px] items-center text-[0.72rem] font-medium tracking-[0.18em] [&:lang(ar)]:text-[0.92rem]"
           >
             {labels.switchShort[locale]}
           </Link>

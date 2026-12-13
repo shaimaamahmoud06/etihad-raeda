@@ -43,10 +43,10 @@ export const menu: MenuItem[] = [
 export const headerButton = true;
 
 export const phones = [
-  { number: "+218 93 555 6660", tel: "+218935556660", whatsapp: true },
-  { number: "+218 91 560 0560", tel: "+218915600560", whatsapp: false },
-  { number: "+218 92 217 0288", tel: "+218922170288", whatsapp: false },
-  { number: "+218 21 722 9641", tel: "+218217229641", whatsapp: false },
+  { number: "+218 93 555 66 60", tel: "+218935556660", whatsapp: true },
+  { number: "+218 91 560 05 60", tel: "+218915600560", whatsapp: false },
+  { number: "+218 92 217 02 88", tel: "+218922170288", whatsapp: false },
+  { number: "+218 21 722 96 41", tel: "+218217229641", whatsapp: false },
 ];
 
 /** The sales phone shown on the form page (currently the second phone). */
@@ -59,10 +59,9 @@ export const address = {
     ar: "حي الأندلس، قرب جامع الشريف، طرابلس، ليبيا",
     en: "Hay Al-Andalus, near Al-Sharif Mosque, Tripoli, Libya",
   } as L,
-  /** verify: exact pin */
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Etihad Raeda Office Furniture, Hay Al-Andalus, Tripoli, Libya"),
+  /** 13 Dec: the client's pin (32.8686774, 13.1162891). */
+  mapsUrl: "https://maps.app.goo.gl/atEFg9SsMjvj8vk69",
+  mapEmbedUrl: "https://maps.google.com/maps?q=32.8686774,13.1162891&z=16&output=embed",
 };
 
 export const whatsapp = {

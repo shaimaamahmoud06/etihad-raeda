@@ -1,0 +1,41 @@
+/* The descent's words over the render (13 Dec, revised). No panel: a soft ink fade rises from the
+   bottom (deepest in the lower middle) so light text reads over the busy render. The line sits low
+   on the reading-start side (right in Arabic), in Alexandria Medium, up to two lines; the products
+   button is centred below it. */
+@layer components {
+  .descent-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 75% 45% at 50% 100%, rgb(8 22 39 / 0.45), rgb(8 22 39 / 0) 100%),
+      linear-gradient(to top, rgb(8 22 39 / 0.5), rgb(8 22 39 / 0.18) 32%, rgb(8 22 39 / 0) 55%);
+  }
+  .descent-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.75rem, 5vh, 3rem);
+    padding: 0 clamp(1.25rem, 5vw, 5rem) clamp(2rem, 7vh, 4rem);
+    pointer-events: none;
+  }
+  .descent-line {
+    align-self: flex-start;
+    max-width: 17em;
+    color: var(--c-stone);
+    font-family: var(--ff-num);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+    line-height: 1.4;
+    text-wrap: balance;
+    text-shadow: 0 0.05em 0.6em rgb(8 22 39 / 0.45);
+  }
+  .descent-cta {
+    align-self: center;
+    pointer-events: auto;
+  }
+}

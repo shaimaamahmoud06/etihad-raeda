@@ -136,6 +136,4 @@ export const clientsPage = {
     ar: "وزارات ومصارف وسفارات ومنظمات دولية وشركات، جهّزنا مكاتبها على مدى ستة عقود.",
     en: "Ministries, banks, embassies, international organisations and companies whose offices we have furnished over six decades.",
   } as L,
-  /** "{n}" is replaced with the number of logos. */
-  count: { ar: "{n} جهة", en: "{n} organisations" } as L,
 };
