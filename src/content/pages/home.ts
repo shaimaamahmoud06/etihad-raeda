@@ -264,7 +264,10 @@ export const drawing = {
    One continuous 3D move, scrubbed by scroll: the office seen from straight above like a plan,
    down through the ceiling, then a walk to the desk. Rendered in the "marble office" project
    (~/marble office, docs/RENDER_PLAN.md). Frames in public/office-descent/v2/ (desktop 1920×1080,
-   phone 810×1440, 360 each, transparent AVIF + WebP fallback). A re-render goes in a new folder (v3), so cached
+   phone 810×1440, 360 rendered, transparent AVIF + WebP fallback). Since 14 Dec the site plays every other
+   frame (181: f001, f003 … f359, f360), halving the download (desktop AVIF 16.7 → 8.4 MB, phone 10 → 5.1 MB):
+   on the live site the full set took ~45 s at 0.36 MB/s, so early visitors saw the office jump. The full lists
+   are kept as manifest.full.json beside each manifest.json. A re-render goes in a new folder (v3), so cached
    frames are never mixed with new ones. A short visible caption sits at the top (12 Dec). Since the
    plan was redrawn (12 Dec) the drawing above is this same room, so "From plan to place" is literal. */
 export const descent = {
