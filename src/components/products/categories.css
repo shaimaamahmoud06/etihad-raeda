@@ -1,0 +1,115 @@
+/* /products: the category cards (CategoryCards.tsx). Its own file, imported by the component,
+   because the dev server sometimes stops picking up globals.css edits. Uses the page's brand-book
+   variables from products.css (--pp-*). Twelve equal cards: 2 columns on phones, 3 from 640 px,
+   4 from 1024 px. */
+@layer components {
+  .pc-wrap {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .pc-title {
+    font-family: var(--pp-head);
+    font-weight: var(--fw-display);
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    line-height: 1.3;
+    color: var(--pp-navy);
+  }
+  .pc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 0.75rem;
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .pc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.25rem 1.25rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .pc-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2.75rem 1.5rem;
+      margin-top: 2.25rem;
+    }
+  }
+  .pc-card {
+    display: grid;
+    gap: 0.85rem;
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+    color: inherit;
+  }
+  .pc-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #fff;
+    outline: 1px solid var(--pp-line);
+    outline-offset: -1px;
+  }
+  .pc-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease-long);
+  }
+  .pc-media.is-contain img {
+    object-fit: contain;
+    padding: 6%;
+  }
+  @media (hover: hover) {
+    .pc-card:hover .pc-media img {
+      transform: scale(1.035);
+    }
+  }
+  /* Chosen: a navy frame and a gold rule, the same marks the filter chips use. */
+  .pc-card[aria-pressed="true"] .pc-media {
+    outline: 2px solid var(--pp-navy);
+    outline-offset: -2px;
+  }
+  .pc-text {
+    display: grid;
+    gap: 0.25rem;
+    padding-inline-start: 0.85rem;
+    border-inline-start: 1px solid var(--pp-line);
+    transition: border-color 0.4s var(--ease-long);
+  }
+  .pc-card:hover .pc-text {
+    border-color: var(--pp-blue);
+  }
+  .pc-card[aria-pressed="true"] .pc-text {
+    border-color: var(--pp-gold);
+  }
+  .pc-name {
+    font-family: var(--pp-head);
+    font-weight: var(--fw-display);
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    line-height: 1.35;
+    color: var(--pp-navy);
+  }
+  .pc-count {
+    font-size: 0.85rem;
+    color: var(--pp-soft);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pc-media img {
+      transition: none;
+    }
+  }
+}
+
+@layer components {
+  /* The search and filters under the cards. */
+  .pc-wrap + .pp-tools {
+    margin-top: 4.5rem;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  @media (min-width: 1024px) {
+    .pc-wrap + .pp-tools {
+      margin-top: 6rem;
+    }
+  }
+}

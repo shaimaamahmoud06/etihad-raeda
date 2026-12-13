@@ -9,22 +9,19 @@ export const toArabicDigits = (s: string) => s.replace(/[0-9]/g, (d) => EASTERN[
 export const toLatinDigits = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 
-/** A number in the page language: Eastern Arabic digits with «٬» in Arabic, en-GB in English. */
+/* Numbers are Western (0–9) in both languages (Nov 29 client revision). The locale argument is
+   kept so a single switch here could bring Eastern Arabic digits back: set this to true. */
+const EASTERN_IN_ARABIC = false;
+const digits = (s: string, locale: Locale) => (EASTERN_IN_ARABIC && locale === "ar" ? toArabicDigits(s) : s);
+
+/** A number with thousands separators: 12,500. */
 export function formatNumber(n: number, locale: Locale): string {
-  const latin = Math.round(n).toLocaleString("en-GB");
-  return locale === "ar" ? toArabicDigits(latin.replace(/,/g, "٬")) : latin;
+  return digits(Math.round(n).toLocaleString("en-GB"), locale);
 }
 
-/** Two-digit index: 01, 02… or «٠١، ٠٢»… */
+/** Two-digit index: 01, 02… */
 export function twoDigit(n: number, locale: Locale): string {
-  const s = String(n).padStart(2, "0");
-  return locale === "ar" ? toArabicDigits(s) : s;
-}
-
-/** Plan figures are written without thousands separators. */
-export function planFigure(n: number, locale: Locale): string {
-  const s = String(Math.round(n));
-  return locale === "ar" ? toArabicDigits(s) : s;
+  return digits(String(n).padStart(2, "0"), locale);
 }
 
 /** Replace {key} placeholders. */

@@ -32,7 +32,8 @@ export type Manifest = {
   frames_in_sequence: number;
   frames: string[];
   timeline: number[];
-  formats: Record<"avif" | "webp", { dir: string; bytes: number }>;
+  /** WebP is always there; AVIF only when it was exported (the office descent ships WebP only). */
+  formats: Partial<Record<"avif", { dir: string; bytes: number }>> & Record<"webp", { dir: string; bytes: number }>;
 };
 
 /** A real 1×1 AVIF (550 bytes). */
@@ -68,6 +69,15 @@ type Options = {
       animating (the player then predicts from the speed). */
   heading?: () => number | null;
   onFirstFrame?: () => void;
+  /** Frames with transparency (the office descent): the canvas keeps its alpha and is cleared before
+      each draw. Default: opaque frames. */
+  transparent?: boolean;
+  /** Overrides walk.blendGap for this sequence. 1 = blend only true neighbours; a frame that isn't
+      ready yet shows the nearer ready frame (a tiny step) instead of a dissolve across the gap. */
+  blendGap?: number;
+  /** When the scroll stops, glide to the nearest whole frame, so a still picture is one sharp
+      frame, never a blend of two. */
+  settle?: boolean;
 };
 
 export class WalkPlayer {
@@ -95,6 +105,8 @@ export class WalkPlayer {
   private dir: 1 | -1 = 1;
   private reported = -1;
   private sent = { pos: NaN, dest: NaN, dir: 0 };
+  /** When the scroll last moved (settle: the picture rests on a whole frame once it stops). */
+  private movedAt = 0;
 
   private ticking = false;
   private drawn = "";
@@ -106,7 +118,7 @@ export class WalkPlayer {
 
   constructor(canvas: HTMLCanvasElement, opts: Options) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d", { alpha: false })!;
+    this.ctx = canvas.getContext("2d", { alpha: !!opts.transparent })!;
     this.opts = opts;
     const { fileAt, first, last, files } = indexFrames(opts.manifest.frames);
     this.fileAt = fileAt;
@@ -128,7 +140,7 @@ export class WalkPlayer {
       type: "init",
       base: this.opts.base,
       variant: v,
-      ext: avif ? "avif" : "webp",
+      ext: avif && this.opts.manifest.formats.avif ? "avif" : "webp",
       frames: this.opts.manifest.frames,
       budget: memory !== undefined && memory <= 4 ? cfg.decodedBudget.lowMemory : cfg.decodedBudget[v],
       decoders: cfg.decodeConcurrency[v],
@@ -143,6 +155,7 @@ export class WalkPlayer {
 
   /** Progress through the walk, 0 to 1. jump: show it at once instead of gliding there. */
   setProgress(p: number, jump = false) {
+    this.movedAt = performance.now();
     this.target = Math.min(1, Math.max(0, p)) * (this.n - 1);
     if (jump) {
       this.shown = this.target;
@@ -213,9 +226,12 @@ export class WalkPlayer {
   /** Runs on GSAP's ticker, after the smooth scroll has moved, in the same frame. */
   private tick = (_time: number, deltaMs: number) => {
     const dt = Math.min(64, deltaMs || 16);
-    // Eased glide toward the scroll position.
-    this.shown += (this.target - this.shown) * (1 - Math.exp(-dt / cfg.glideMs));
-    if (Math.abs(this.target - this.shown) < 0.01) this.shown = this.target;
+    // Eased glide toward the scroll position; with settle, toward the nearest whole frame once the
+    // scroll has been still for a moment.
+    const resting = this.opts.settle && performance.now() - this.movedAt > 140;
+    const aim = resting ? Math.round(this.target) : this.target;
+    this.shown += (aim - this.shown) * (1 - Math.exp(-dt / cfg.glideMs));
+    if (Math.abs(aim - this.shown) < 0.01) this.shown = aim;
     // The scroll's speed sets the direction and how far ahead to load; a little jitter never turns it.
     const v = ((this.target - this.prevTarget) * 1000) / dt;
     this.prevTarget = this.target;
@@ -229,7 +245,7 @@ export class WalkPlayer {
     }
     this.draw();
     this.sendFocus();
-    if (this.shown === this.target && Math.abs(this.speed) < 1) {
+    if (this.shown === aim && Math.abs(this.speed) < 1 && (!this.opts.settle || resting)) {
       this.speed = 0;
       this.sendFocus();
       this.stopTicking();
@@ -273,6 +289,7 @@ export class WalkPlayer {
 
     const { x, y, w, h } = this.cover;
     const ctx = this.ctx;
+    if (this.opts.transparent) ctx.clearRect(0, 0, this.size.w, this.size.h);
     ctx.globalAlpha = 1;
     ctx.drawImage(this.held.get(a)!, x, y, w, h);
     if (b >= 0) {
@@ -320,7 +337,7 @@ export class WalkPlayer {
     // Cross-faded by distance: a frame not ready yet reads as a short dissolve.
     const gap = this.first[hi] - this.last[lo];
     const t = (x - this.last[lo]) / gap;
-    if (gap > cfg.blendGap) return [t < 0.5 ? lo : hi, -1, 0];
+    if (gap > (this.opts.blendGap ?? cfg.blendGap)) return [t < 0.5 ? lo : hi, -1, 0];
     const alpha = Math.round(t * 64) / 64;
     if (alpha <= 0) return [lo, -1, 0];
     if (alpha >= 1) return [hi, -1, 0];

@@ -8,15 +8,15 @@ export const brand = {
   short: { ar: "الاتحاد الرائدة", en: "Etihad Raeda" } as L,
   /** The Latin lockup line under the wordmark, as in the brand book. */
   lockupSub: "Office Furniture",
-  seal: { ar: "منذ ١٩٦٤", en: "Since 1964" } as L,
-  sealCity: { ar: "منذ ١٩٦٤ · طرابلس", en: "Since 1964 · Tripoli" } as L,
+  seal: { ar: "منذ 1964", en: "Since 1964" } as L,
+  sealCity: { ar: "منذ 1964 · طرابلس", en: "Since 1964 · Tripoli" } as L,
   founded: 1964,
   homeLabel: { ar: "الاتحاد الرائدة، الصفحة الرئيسية", en: "Etihad Raeda, home" } as L,
 };
 
 export const meta = {
   homeTitle: {
-    ar: "الاتحاد الرائدة للأثاث المكتبي | منذ ١٩٦٤",
+    ar: "الاتحاد الرائدة للأثاث المكتبي | منذ 1964",
     en: "Etihad Raeda Office Furniture | Since 1964",
   } as L,
   homeDescription: {
@@ -29,19 +29,24 @@ export const meta = {
 
 export type MenuItem = { label: L; href: string };
 
+/** The header menu: exactly these 5 (Nov 29 revision). The same list is the mobile menu. */
 export const menu: MenuItem[] = [
+  { label: { ar: "الرئيسية", en: "Homepage" }, href: "/" },
   { label: { ar: "المشاريع", en: "Projects" }, href: "/projects" },
-  { label: { ar: "للمؤسسات", en: "Institutions" }, href: "/institutions" },
-  { label: { ar: "مسيرتنا", en: "Heritage" }, href: "/heritage" },
-  { label: { ar: "لمكتبك", en: "Your Office" }, href: "/your-office" },
-  { label: { ar: "صالة العرض", en: "Showroom" }, href: "/showroom" },
+  { label: { ar: "المنتجات", en: "Products" }, href: "/products" },
+  { label: { ar: "العملاء", en: "Clients" }, href: "/clients" },
+  { label: { ar: "تواصل معنا", en: "Contact Us" }, href: "/contact" },
 ];
 
+/** The gold "Start a project" button beside the menu. It is not one of the 5 menu items;
+    set to false if the client wants nothing in the header but the 5 items and the language switch. */
+export const headerButton = true;
+
 export const phones = [
-  { number: "+218 93 555 6660", tel: "+218935556660", whatsapp: true },
-  { number: "+218 91 560 0560", tel: "+218915600560", whatsapp: false },
-  { number: "+218 92 217 0288", tel: "+218922170288", whatsapp: false },
-  { number: "+218 21 722 9641", tel: "+218217229641", whatsapp: false },
+  { number: "+218 93 555 66 60", tel: "+218935556660", whatsapp: true },
+  { number: "+218 91 560 05 60", tel: "+218915600560", whatsapp: false },
+  { number: "+218 92 217 02 88", tel: "+218922170288", whatsapp: false },
+  { number: "+218 21 722 96 41", tel: "+218217229641", whatsapp: false },
 ];
 
 /** The sales phone shown on the form page (currently the second phone). */
@@ -54,10 +59,9 @@ export const address = {
     ar: "حي الأندلس، قرب جامع الشريف، طرابلس، ليبيا",
     en: "Hay Al-Andalus, near Al-Sharif Mosque, Tripoli, Libya",
   } as L,
-  /** verify: exact pin */
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Etihad Raeda Office Furniture, Hay Al-Andalus, Tripoli, Libya"),
+  /** 13 Dec: the client's pin (32.8686774, 13.1162891). */
+  mapsUrl: "https://maps.app.goo.gl/atEFg9SsMjvj8vk69",
+  mapEmbedUrl: "https://maps.google.com/maps?q=32.8686774,13.1162891&z=16&output=embed",
 };
 
 export const whatsapp = {
@@ -87,7 +91,7 @@ export const socials = [
 /** Footer headings were not in copy deck v1. They need the copywriter's review. */
 export const footer = {
   line: {
-    ar: "الاتحاد الرائدة للأثاث المكتبي — منذ ١٩٦٤، طرابلس، ليبيا.",
+    ar: "الاتحاد الرائدة للأثاث المكتبي — منذ 1964، طرابلس، ليبيا.",
     en: "Etihad Raeda Office Furniture — since 1964, Tripoli, Libya.",
   } as L,
   visit: { ar: "زُرنا", en: "Visit" } as L,
@@ -96,7 +100,7 @@ export const footer = {
   follow: { ar: "تابعنا", en: "Follow" } as L,
   maps: { ar: "خرائط Google", en: "Google Maps" } as L,
   whatsappTag: { ar: "واتساب", en: "WhatsApp" } as L,
-  rights: { ar: "© ٢٠٢٦ جميع الحقوق محفوظة", en: "© 2026 All rights reserved" } as L,
+  rights: { ar: "© 2026 جميع الحقوق محفوظة", en: "© 2026 All rights reserved" } as L,
 };
 
 export const labels = {

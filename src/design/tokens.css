@@ -6,9 +6,12 @@
   --c-ink: #0e2340;
   --c-ink-deep: #081627;
   --c-ink-line: #26406a;
+  /* Brand Book 2026 blue: the Statement section (homepage 1b). */
+  --c-blue: #1c385e;
   --c-gold: #c9a877;
   --c-stone: #f3eee6;
   --c-stone-deep: #e8e0d3;
+  --c-white: #ffffff;
   --c-walnut: #5a4636;
   --c-oak: #8a857e;
   --c-error: #8a2c1f;
@@ -28,28 +31,44 @@
   --header-h: 4.5rem;
   --shell-max: 90rem;
 
-  /* Type scale: English */
-  --fs-hero: clamp(2.6rem, 6.6vw, 6.4rem);
-  --fs-h1: clamp(2.4rem, 5.4vw, 5.25rem);
-  --fs-h2: clamp(2rem, 4.2vw, 3.9rem);
-  --fs-h3: clamp(1.45rem, 2.2vw, 2.1rem);
-  --fs-lead: clamp(1.05rem, 1.35vw, 1.3rem);
+  /* Type scale: English. Alexandria is a wide, open sans with a tall x-height, so the English
+     sizes sit lower than the old serif's and the leading is more generous (Brand Book 2026). */
+  --fs-hero: clamp(2.3rem, 5.4vw, 5.2rem);
+  --fs-h1: clamp(2.1rem, 4.5vw, 4.3rem);
+  --fs-h2: clamp(1.8rem, 3.5vw, 3.2rem);
+  --fs-h3: clamp(1.3rem, 1.9vw, 1.8rem);
+  --fs-lead: clamp(1.05rem, 1.3vw, 1.25rem);
   --fs-body: 1rem;
   --lh-body: 1.7;
-  --lh-display: 1.04;
-  --lh-hero: 1.04;
-  --lh-h3: 1.15;
+  --lh-display: 1.18;
+  --lh-hero: 1.12;
+  --lh-h3: 1.3;
   --lh-lead: 1.7;
-  --tracking-display: -0.012em;
+  --tracking-display: -0.01em;
+  /* Spaced capitals for English eyebrows, kickers, labels, buttons and product names. */
+  --tracking-caps: 0.18em;
 
-  /* Fonts (variables come from next/font, attached to <html>) */
-  --ff-display: var(--font-cormorant), "Iowan Old Style", "Times New Roman", serif;
-  --ff-body: var(--font-montserrat), system-ui, sans-serif;
-  --ff-label: var(--font-montserrat), system-ui, sans-serif;
-  /* The Latin wordmark lockup, as in the brand book (Helvetica Neue Light + Regular). */
+  /* Brand Book 2026 type system: one face per role, the same in both languages.
+     Font variables come from next/font (design/fonts.ts), attached to <html>.
+     Never set a weight above 700; 800/900 are banned. */
+  --ff-display: var(--font-alexandria), var(--font-plex), "Geeza Pro", system-ui, sans-serif;
+  --ff-num: var(--font-alexandria-bold), var(--font-plex), "Geeza Pro", system-ui, sans-serif;
+  --ff-body: var(--font-plex), "Geeza Pro", system-ui, sans-serif;
+  --ff-label: var(--font-plex), "Geeza Pro", system-ui, sans-serif;
+  --fw-display: 300;
+  --fw-num: 700;
+  --fw-body: 400;
+  --fw-label: 500;
+  /* The Latin wordmark lockup next to the logo (older brand book: Helvetica Neue). System font, not loaded. */
   --ff-lockup: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* Below 768 px the header has two rows (logo + language, then the 5 menu names). */
+@media (max-width: 767.98px) {
+  :root {
+    --header-h: 6.25rem;
+  }
+}
 @media (min-width: 1024px) {
   :root {
     --header-h: 5.25rem;
@@ -70,10 +89,6 @@
   --lh-h3: 1.6;
   --lh-lead: 1.95;
   --tracking-display: 0;
-
-  --ff-display: var(--font-kufi), var(--font-plex-ar), "Geeza Pro", sans-serif;
-  --ff-body: var(--font-plex-ar), var(--font-montserrat), "Geeza Pro", sans-serif;
-  --ff-label: var(--font-plex-ar), "Geeza Pro", sans-serif;
 }
 
 /* Chapter colour schemes ("tones", §4.2). Each sets background, text and accent. */
@@ -87,6 +102,11 @@
   --tone-fg: var(--c-stone);
   --tone-accent: var(--c-gold);
 }
+[data-tone="blue"] {
+  --tone-bg: var(--c-blue);
+  --tone-fg: var(--c-stone);
+  --tone-accent: var(--c-gold);
+}
 [data-tone="stone"] {
   --tone-bg: var(--c-stone);
   --tone-fg: var(--c-ink);
@@ -94,6 +114,11 @@
 }
 [data-tone="stone-deep"] {
   --tone-bg: var(--c-stone-deep);
+  --tone-fg: var(--c-ink);
+  --tone-accent: var(--c-walnut);
+}
+[data-tone="white"] {
+  --tone-bg: var(--c-white);
   --tone-fg: var(--c-ink);
   --tone-accent: var(--c-walnut);
 }
@@ -109,6 +134,11 @@
   --prev-fg: var(--c-stone);
   --prev-accent: var(--c-gold);
 }
+[data-prev-tone="blue"] {
+  --prev-bg: var(--c-blue);
+  --prev-fg: var(--c-stone);
+  --prev-accent: var(--c-gold);
+}
 [data-prev-tone="stone"] {
   --prev-bg: var(--c-stone);
   --prev-fg: var(--c-ink);
@@ -116,6 +146,11 @@
 }
 [data-prev-tone="stone-deep"] {
   --prev-bg: var(--c-stone-deep);
+  --prev-fg: var(--c-ink);
+  --prev-accent: var(--c-walnut);
+}
+[data-prev-tone="white"] {
+  --prev-bg: var(--c-white);
   --prev-fg: var(--c-ink);
   --prev-accent: var(--c-walnut);
 }

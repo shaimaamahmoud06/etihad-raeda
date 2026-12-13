@@ -54,38 +54,49 @@ export const trigger = {
 };
 
 export const lenis = {
-  duration: 1.25,
+  /** How long the page keeps gliding after a mouse-wheel turn, in seconds. Was 1.25 (felt floaty on
+      desktop); 0.8 decided 26 Nov. Phones scroll natively and ignore this. */
+  duration: 0.8,
   easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   anchors: true,
 };
 
 /** Scroll scene lengths, in multiples of the screen height. */
 export const scene = {
-  /** The hero walk: a tall section holding a sticky one-screen stage. The walk itself is scrolled
-      over (heroWalk - 1) screens: 4.5. (Was 7.5 — a short scroll then showed no change, so the
-      walk read as stuck on every phone.) */
-  heroWalk: 5.5,
-  auditBureau: 2.8,
   drawing: 4.2,
-  broadening: 2.6,
+  /** The office descent: 243 frames over this many screens of scroll (~95 frames per screen). */
+  descent: 2.6,
+};
+
+/** The Statement section (homepage 1b): the sentence lights up word by word as it is read. */
+export const statementWords = {
+  /** How dim an unread word is (0–1). Kept well above zero so the sentence is always legible. */
+  unlit: 0.22,
+  /** Where the lighting starts and ends, as ScrollTrigger positions of the sentence. */
+  start: "top 82%",
+  end: "bottom 52%",
+  /** Smoothing of the scrub, in seconds. */
+  smooth: 0.6,
 };
 
 /** Intro timing in seconds; keep in step with --intro-* in tokens.css. */
 export const intro = {
   hold: 2.35,
   open: 1.2,
-  /** The hero waits for the curtains to be half open. */
+  /** Screen 1's entrance waits for the curtains to be half open. */
   heroOffset: 0.35,
   minDelay: 0.15,
   /** The safety timer that shows everything if motion never starts. */
   safetyMs: 8000,
 };
 
-/** The hero walk player (§16, web/hero/README.md; how it loads: src/motion/hero-walk-loader.ts). */
+/** The frame player (src/motion/hero-walk*.ts). The office walk that used it was removed on
+    8 Dec 2026; the player stays for the coming, shorter 3D frame animation. Its loader should
+    wait on `openingReady` (src/motion/opening-ready.ts) so screen 1's film arrives first. (§16, web/hero/README.md; how it loads: src/motion/hero-walk-loader.ts). */
 export const walk = {
   /** Eased glide toward the scroll position, as a time constant in ms. The picture and the overlays
       (give-way, room labels, lines, end card) all follow this one glided position. */
-  glideMs: 90,
+  glideMs: 60,
   /** Downloads in flight. The background fill keeps a few going; frames needed right now get extra
       "urgent" slots on top, so they never queue behind the fill. A handful in flight already fills
       the line; more only make the urgent ones wait. */
@@ -108,4 +119,18 @@ export const walk = {
   /** Load frames when the walk is this close to the screen; farther away, downloads pause and
       decoded frames are released (the canvas keeps its last picture). */
   nearMargin: "100% 0px",
+};
+
+/** The office descent (5b) on the same player. Its frames start loading as soon as screen 1's film
+    is ready, while the visitor reads the sections above (a lower section that loads only when near
+    arrives late: see docs/PROGRESS.md, "Approaches that failed"). Released once far past it. */
+export const descentPlayer = {
+  /** IntersectionObserver margin: active from 20 screens before the section to 2 screens after it. */
+  activeMargin: "200% 0px 2000% 0px",
+  /** Blend only true neighbours (frames 7–8 px apart on screen); never dissolve across a gap. */
+  blendGap: 1,
+  /** Where, as progress through the scroll (0–1), the line over the render starts to rise in, and
+      the products button after it (13 Dec). Each takes about 0.07 of the scroll. */
+  lineAt: 0.55,
+  ctaAt: 0.7,
 };

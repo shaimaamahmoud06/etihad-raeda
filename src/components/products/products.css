@@ -1,0 +1,696 @@
+/* ═══════════════════════════ Products page (Dec 12) ═══════════════════════════
+   Type is the site-wide brand-book system (design/tokens.css); the colours are scoped here:
+   blue #1C385E, off-white #F3F1EC, navy #0F2038, green #7FAFA3, gold #ECB94F (sparingly).
+   No weight above 700, no heavy shadows. Mobile first. */
+/* Unlayered, so it wins over the tone colours in design/tokens.css. */
+.products-page[data-tone] {
+  --pp-blue: #1c385e;
+  --pp-paper: #f3f1ec;
+  --pp-navy: #0f2038;
+  --pp-green: #7fafa3;
+  --pp-gold: #ecb94f;
+  --pp-line: color-mix(in srgb, var(--pp-navy) 14%, transparent);
+  --pp-soft: color-mix(in srgb, var(--pp-navy) 62%, transparent);
+  --pp-head: var(--ff-display);
+  --pp-num: var(--ff-num);
+  --pp-body: var(--ff-body);
+  --tone-bg: var(--pp-paper);
+  --tone-fg: var(--pp-navy);
+  --tone-accent: var(--pp-blue);
+  font-family: var(--pp-body);
+  padding-block: calc(var(--header-h) + 3rem) 6rem;
+}
+
+@layer components {
+  @media (min-width: 1024px) {
+    .products-page[data-tone] {
+      padding-block: calc(var(--header-h) + 5rem) 9rem;
+    }
+  }
+  html.pp-locked {
+    overflow: hidden;
+  }
+
+  /* ───── Opening word + chair (13 Dec, client design products-mobile-v3) ─────
+     The word is sized to the screen; everything else is in em of it, so the layout holds at
+     every width. The chair stands only in the stretched line after «ج», never over a letter.
+     Measured in Alexandria Bold (1em = the type size), from the word's left edge:
+     final «ت» 1.00em + «ا» 0.34em → the line starts at 1.335em; 7 × ـ at 0.2197em each → it
+     ends at 2.873em; centre 2.104em. Chair 1.3em wide → left 1.454em, ≈0.12em clear each side.
+     Change the text in content/pages/products.ts → display, and these numbers must be re-measured. */
+  .pp-title {
+    display: flex;
+    justify-content: center;
+    margin-block-end: clamp(2.5rem, 7vw, 6rem);
+  }
+  /* Desktop: the word, chair and shadow sit a little lower (13 Dec); the text below doesn't move. */
+  @media (min-width: 1024px) {
+    .pp-title {
+      position: relative;
+      top: 2rem;
+    }
+  }
+  .pp-title-inner {
+    --chair-w: 1.3em;
+    --chair-x: 1.454em;
+    position: relative;
+    font-size: clamp(2.5rem, 10.6vw, 8.5rem);
+    padding-block-end: 0.8em;
+  }
+  .pp-title-word {
+    position: relative;
+    z-index: 1;
+    font-family: var(--ff-num);
+    font-weight: 600; /* a step lighter than the 700 numbers face (13 Dec) */
+    font-size: 1em;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+    color: var(--pp-navy);
+  }
+  .pp-title-chair {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.22em;
+    left: var(--chair-x);
+    width: var(--chair-w);
+    height: auto;
+    filter: drop-shadow(0 0.04em 0.06em rgb(15 32 56 / 0.18));
+  }
+  /* The soft floor shadow under the chair. */
+  .pp-title-inner::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--chair-x) + var(--chair-w) / 2);
+    inset-block-start: 2em;
+    width: 2em;
+    height: 0.3em;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(15 32 56 / 0.3), rgb(15 32 56 / 0));
+  }
+  /* English has no stretching line, so the chair stands just after the word instead of on it;
+     the group stays centred. */
+  :root[lang="en"] .pp-title-inner {
+    --chair-x: calc(100% - var(--chair-w));
+    padding-inline-end: calc(var(--chair-w) + 0.15em);
+  }
+  :root[lang="en"] .pp-title-word {
+    letter-spacing: -0.02em;
+  }
+
+  /* ───── Hero ───── */
+  .pp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  .pp-h1 {
+    max-width: 18ch;
+    font-family: var(--pp-head);
+    font-weight: var(--fw-display);
+    font-size: clamp(2rem, 4.6vw, 3.9rem);
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--pp-navy);
+  }
+  :root[lang="ar"] .pp-h1 {
+    font-size: clamp(1.8rem, 3.9vw, 3.3rem);
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .pp-lead {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.8;
+    color: var(--pp-soft);
+  }
+  .pp-num {
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--pp-navy);
+  }
+
+  /* ───── Buttons ───── */
+  .pp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding-inline: 1.75rem;
+    border: 1px solid transparent;
+    font-family: var(--pp-body);
+    font-size: 0.8rem;
+    font-weight: var(--fw-label);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 0.4s var(--ease-long),
+      color 0.4s var(--ease-long),
+      border-color 0.4s var(--ease-long);
+  }
+  :root[lang="ar"] .pp-btn {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .pp-btn-line {
+    border-color: var(--pp-line);
+    color: var(--pp-navy);
+  }
+  .pp-btn-line:hover {
+    border-color: var(--pp-blue);
+    color: var(--pp-blue);
+  }
+  .products-page :focus-visible {
+    outline: 1.5px solid var(--pp-blue);
+    outline-offset: 3px;
+  }
+
+  /* ───── Tools: search + filters ───── */
+  .pp-catalogue {
+    margin-top: 5rem;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  @media (min-width: 900px) {
+    .pp-catalogue {
+      margin-top: 7rem;
+    }
+  }
+  .pp-tools {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--pp-line);
+  }
+  .pp-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 26rem;
+    border-bottom: 1px solid var(--pp-line);
+    color: var(--pp-soft);
+    transition: border-color 0.3s;
+  }
+  .pp-search:focus-within {
+    border-color: var(--pp-blue);
+  }
+  .pp-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    background: transparent;
+    font-size: 1rem; /* 16 px: no zoom on iPhone */
+    color: var(--pp-navy);
+    outline: none;
+  }
+  .pp-search input::placeholder {
+    color: var(--pp-soft);
+  }
+  .pp-search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .pp-search-clear {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--pp-soft);
+  }
+
+  .pp-filters {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-block: 0.25rem;
+    scroll-padding-inline: var(--gutter);
+  }
+  .pp-filters::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .pp-filters {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+  .pp-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--pp-line);
+    font-size: 0.9rem;
+    color: var(--pp-navy);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .pp-chip:hover {
+    border-color: var(--pp-blue);
+  }
+  .pp-chip[aria-pressed="true"] {
+    background: var(--pp-navy);
+    border-color: var(--pp-navy);
+    color: var(--pp-paper);
+  }
+  .pp-chip-n {
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+  }
+  .pp-chip[aria-pressed="true"] .pp-chip-n {
+    color: var(--pp-gold);
+    opacity: 1;
+  }
+
+  .pp-count {
+    margin-top: 2rem;
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pp-soft);
+  }
+
+  /* ───── Grid + cards ───── */
+  .pp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+    margin-top: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .pp-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3rem 1.5rem;
+    }
+  }
+  @media (min-width: 1200px) {
+    .pp-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3.5rem 2rem;
+    }
+  }
+  .pp-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .pp-card-open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    width: 100%;
+    text-align: start;
+    cursor: pointer;
+  }
+  .pp-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 0.9rem;
+    overflow: hidden;
+    background: #fff;
+  }
+  .pp-media img,
+  .pp-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pp-media img {
+    padding: 8%;
+    transition: transform 0.9s var(--ease-long);
+  }
+  @media (hover: hover) {
+    .pp-card-open:hover .pp-media img {
+      transform: scale(1.04);
+    }
+  }
+  .pp-media.is-missing img,
+  .pp-slide.is-missing img {
+    visibility: hidden;
+  }
+  .pp-media.is-missing::after,
+  .pp-slide.is-missing::after {
+    content: "";
+    position: absolute;
+    inset: 40%;
+    border: 1px solid var(--pp-line);
+    border-radius: 50%;
+  }
+  .pp-card-cat {
+    font-size: 0.75rem;
+    color: var(--pp-green);
+    filter: brightness(0.75);
+  }
+  .pp-name {
+    font-family: var(--pp-head);
+    font-weight: var(--fw-display);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pp-navy);
+    overflow-wrap: anywhere;
+  }
+  .pp-code {
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--pp-soft);
+  }
+
+  .pp-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    min-height: 2.75rem;
+    font-size: 0.85rem;
+    color: var(--pp-blue);
+    border-bottom: 1px solid transparent;
+    align-self: flex-start;
+    transition:
+      color 0.3s,
+      border-color 0.3s;
+  }
+  .pp-wa svg {
+    flex: none;
+    color: var(--pp-green);
+  }
+  .pp-wa:hover {
+    color: var(--pp-navy);
+    border-color: var(--pp-line);
+  }
+  .pp-wa-primary {
+    justify-content: center;
+    align-self: stretch;
+    min-height: 3.25rem;
+    margin-top: 2rem;
+    padding-inline: 1.5rem;
+    background: var(--pp-blue);
+    color: var(--pp-paper);
+    font-size: 0.95rem;
+  }
+  .pp-wa-primary svg {
+    color: var(--pp-paper);
+  }
+  .pp-wa-primary:hover {
+    background: var(--pp-navy);
+    color: var(--pp-paper);
+  }
+
+  .pp-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 4rem;
+  }
+  .pp-state {
+    display: grid;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-block: 4rem;
+    color: var(--pp-soft);
+    font-size: 1.05rem;
+  }
+
+  /* ───── Detail dialog ───── */
+  .pp-dialog {
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    background: var(--pp-paper);
+    color: var(--pp-navy);
+    font-family: var(--pp-body);
+    overscroll-behavior: contain;
+  }
+  .pp-dialog[open] {
+    animation: pp-in 0.45s var(--ease-long);
+  }
+  .pp-dialog::backdrop {
+    background: color-mix(in srgb, var(--pp-navy) 55%, transparent);
+  }
+  @keyframes pp-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-dialog[open] {
+      animation: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .pp-dialog {
+      margin: auto;
+      width: min(72rem, calc(100% - 4rem));
+      height: auto;
+      max-height: calc(100dvh - 4rem);
+    }
+  }
+  .pp-dialog-body {
+    position: relative;
+    display: grid;
+  }
+  @media (min-width: 900px) {
+    .pp-dialog-body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      max-height: calc(100dvh - 4rem);
+    }
+  }
+  .pp-close {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    background: color-mix(in srgb, var(--pp-paper) 88%, transparent);
+    border: 1px solid var(--pp-line);
+    color: var(--pp-navy);
+    cursor: pointer;
+  }
+  .pp-close:hover {
+    border-color: var(--pp-navy);
+  }
+
+  .pp-gallery {
+    min-width: 0;
+    background: #fff;
+  }
+  .pp-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .pp-track::-webkit-scrollbar {
+    display: none;
+  }
+  .pp-slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+    padding: 6%;
+  }
+  @media (min-width: 900px) {
+    .pp-slide {
+      aspect-ratio: auto;
+      height: min(36rem, calc(100dvh - 4rem - 7.5rem));
+    }
+  }
+  .pp-gallery-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-top: 1px solid var(--pp-line);
+  }
+  .pp-gallery-nav button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    color: var(--pp-navy);
+    cursor: pointer;
+  }
+  :root[dir="rtl"] .pp-flip {
+    transform: scaleX(-1);
+  }
+  .pp-gallery-count {
+    min-width: 4rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--pp-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .pp-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 1rem 1rem;
+  }
+  .pp-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+  .pp-thumbs button {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--pp-line);
+    background: #fff;
+    opacity: 0.6;
+    cursor: pointer;
+    transition:
+      opacity 0.3s,
+      border-color 0.3s;
+  }
+  .pp-thumbs button[aria-current="true"] {
+    opacity: 1;
+    border-color: var(--pp-navy);
+  }
+  .pp-thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .pp-info {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem var(--gutter) 3rem;
+  }
+  @media (min-width: 900px) {
+    .pp-info {
+      padding: 4.5rem 3rem 3rem;
+      overflow-y: auto;
+    }
+  }
+  .pp-dialog-name {
+    margin-top: 0.5rem;
+    font-family: var(--pp-head);
+    font-weight: var(--fw-display);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  :root[dir="rtl"] .pp-dialog-name {
+    text-align: end;
+    align-self: flex-end;
+  }
+  .pp-facts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--pp-line);
+    font-size: 0.9rem;
+  }
+  .pp-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .pp-facts dt {
+    color: var(--pp-soft);
+  }
+  .pp-facts dd.ltr {
+    font-family: var(--pp-num);
+    font-weight: var(--fw-num);
+    letter-spacing: 0.06em;
+  }
+  .pp-desc {
+    margin-top: 1.75rem;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: color-mix(in srgb, var(--pp-navy) 80%, transparent);
+    white-space: pre-line;
+  }
+  .pp-desc-note {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--pp-soft);
+  }
+  .pp-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--pp-soft);
+  }
+  .pp-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--pp-line);
+    border-top-color: var(--pp-blue);
+    border-radius: 50%;
+    animation: pp-spin 0.9s linear infinite;
+  }
+  @keyframes pp-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  .pp-text-btn {
+    min-height: 2.75rem;
+    color: var(--pp-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+}
+
+/* Item names and codes are Latin: they keep their spaced capitals on the Arabic page too.
+   Same layer as the site's Arabic rule (no letter-spacing or uppercase in Arabic), more specific. */
+@layer components {
+  :root[lang="ar"] .pp-name,
+  :root[lang="ar"] .pp-dialog-name {
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+  }
+  :root[lang="ar"] .pp-dialog-name {
+    letter-spacing: 0.12em !important;
+  }
+  :root[lang="ar"] .pp-code,
+  :root[lang="ar"] .pp-facts dd.ltr {
+    letter-spacing: 0.08em !important;
+  }
+}

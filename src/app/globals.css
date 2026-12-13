@@ -20,6 +20,7 @@
   --font-display: var(--ff-display);
   --font-body: var(--ff-body);
   --font-label: var(--ff-label);
+  --font-num: var(--ff-num);
   --font-lockup: var(--ff-lockup);
 }
 
@@ -40,8 +41,11 @@
     background: var(--c-stone);
     color: var(--c-ink);
     font-family: var(--ff-body);
+    font-weight: var(--fw-body);
     font-size: var(--fs-body);
     line-height: var(--lh-body);
+    /* Only the four loaded faces render: never a faked bold or italic. */
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -55,16 +59,20 @@
     outline: 2px solid var(--c-gold);
     outline-offset: 3px;
   }
-  [data-tone^="stone"] :focus-visible {
+  [data-tone^="stone"] :focus-visible,
+  [data-tone="white"] :focus-visible {
     outline-color: var(--c-ink);
   }
   /* Nested dark panels inside an ivory page keep the gold ring. */
-  [data-tone^="stone"] [data-tone^="ink"] :focus-visible {
+  [data-tone^="stone"] [data-tone^="ink"] :focus-visible,
+  [data-tone="white"] [data-tone^="ink"] :focus-visible {
     outline-color: var(--c-gold);
   }
 
-  /* Arabic never takes letter-spacing and is never uppercase-transformed. */
-  :root[lang="ar"] * {
+  /* Arabic never takes letter-spacing (it breaks the joins) and is never uppercase-transformed.
+     Matches by language, so Latin runs marked lang="en" on the Arabic page keep their spaced
+     capitals, and Arabic marked lang="ar" on the English page (the language switch) loses them. */
+  :lang(ar) {
     letter-spacing: 0 !important;
     text-transform: none !important;
   }
@@ -125,19 +133,17 @@
 
   .display {
     font-family: var(--ff-display);
-    font-weight: 400;
+    font-weight: var(--fw-display);
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
   }
   .t-hero {
     font-size: var(--fs-hero);
-    font-weight: 300;
     line-height: var(--lh-hero);
   }
   .t-h1 {
     font-size: var(--fs-h1);
-    font-weight: 300;
   }
   .t-h2 {
     font-size: var(--fs-h2);
@@ -153,9 +159,9 @@
 
   .eyebrow {
     font-family: var(--ff-label);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.26em;
+    font-size: 0.72rem;
+    font-weight: var(--fw-label);
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     line-height: 1.4;
   }
@@ -166,9 +172,13 @@
 
   .label {
     font-family: var(--ff-label);
+    font-weight: var(--fw-label);
   }
 
+  /* Numbers, stats, counts, years, phone digits: Alexandria Bold, Western digits (lib/format.ts). */
   .num {
+    font-family: var(--ff-num);
+    font-weight: var(--fw-num);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -189,9 +199,9 @@
     border: 1px solid transparent;
     border-radius: 0;
     font-family: var(--ff-label);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
+    font-size: 0.74rem;
+    font-weight: var(--fw-label);
+    letter-spacing: var(--tracking-caps);
     text-transform: uppercase;
     line-height: 1.2;
     cursor: pointer;
@@ -201,8 +211,7 @@
       border-color 0.6s var(--ease-long);
   }
   :root[lang="ar"] .btn {
-    font-size: 0.98rem;
-    font-weight: 500;
+    font-size: 1rem;
   }
 
   /* Variants inside chapters: they follow the tone. */
@@ -491,8 +500,8 @@
     align-items: center;
     gap: 0.5rem;
     font-family: var(--ff-label);
-    font-size: 0.6rem;
-    font-weight: 600;
+    font-size: 0.62rem;
+    font-weight: var(--fw-label);
     letter-spacing: 0.22em;
     text-transform: uppercase;
     opacity: 0.85;
@@ -514,16 +523,16 @@
   }
   .photo-subject {
     font-size: 0.85rem;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     line-height: 1.45;
   }
   :root[lang="ar"] .photo-subject {
     font-size: 0.95rem;
   }
   .photo-dsc {
-    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-family: var(--ff-label);
     font-size: 0.72rem;
-    font-weight: 400;
+    letter-spacing: 0.06em;
     opacity: 0.8;
   }
   @container (max-width: 15rem) {
@@ -540,11 +549,7 @@
   /* ───────────────────────── Motion: hide only what will animate (§5.2) ───────────────────────── */
 
   .js-motion [data-reveal],
-  .js-motion [data-words] [data-word],
-  .js-motion [data-register-name],
-  .js-motion [data-audit-line],
-  .js-motion [data-audit-close],
-  .js-motion [data-floor] {
+  .js-motion [data-words] [data-word] {
     opacity: 0;
   }
   .js-motion [data-curtain] {
@@ -556,12 +561,10 @@
   .js-motion [data-rule] {
     transform: scaleX(0);
   }
-  [data-rule],
-  [data-register-line] {
+  [data-rule] {
     transform-origin: left;
   }
-  [dir="rtl"] [data-rule],
-  [dir="rtl"] [data-register-line] {
+  [dir="rtl"] [data-rule] {
     transform-origin: right;
   }
   [data-draw] path {
@@ -707,6 +710,58 @@
     display: none;
   }
 
+  /* ───────────────────────── Header menu ───────────────────────── */
+
+  /* The 5 names. Phones: normal case, sized to the screen so all 5 fit one row. */
+  .nav-link {
+    font-size: clamp(0.62rem, 3vw, 0.78rem);
+    letter-spacing: 0.02em;
+  }
+  :root[lang="ar"] .nav-link {
+    font-size: clamp(0.8rem, 3.7vw, 0.95rem);
+    letter-spacing: normal;
+  }
+  @media (min-width: 768px) {
+    .nav-link {
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    :root[lang="ar"] .nav-link {
+      font-size: 0.9rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .nav-link {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+    }
+    :root[lang="ar"] .nav-link {
+      font-size: 0.95rem;
+    }
+  }
+
+  /* The names arrive once, when a visit starts on the homepage: about 1.5 s after the hero's words
+     (those start 0.35 s after the curtains begin to open, or at once on a repeat visit, when the
+     curtain is skipped). Pure CSS: it runs without JavaScript, and "both" leaves them visible after.
+     Reduced motion: the global rule above sets delay and duration to ~0, and ?motion=reduce skips it. */
+  .nav-delay .nav-item {
+    animation: nav-in 0.9s var(--ease-long) both;
+    animation-delay: calc(var(--intro-hold) + 1.85s + var(--i, 0) * 0.08s);
+  }
+  .intro-seen .nav-delay .nav-item {
+    animation-delay: calc(1.65s + var(--i, 0) * 0.08s);
+  }
+  .force-reduce .nav-delay .nav-item {
+    animation: none;
+  }
+  @keyframes nav-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.4rem);
+    }
+  }
+
   /* ───────────────────────── Hero bits ───────────────────────── */
 
   .hero-year {
@@ -786,120 +841,202 @@
 
 /* ───────────────────────── Chapter styles ───────────────────────── */
 @layer components {
-  /* Register: proximity (--p from 0 to 1). The hairline is an interaction, never content. */
-  .register-row {
-    --p: 0;
+  /* Opening (screen 1). The film is framed so the building stays in view at any screen shape
+     (cover crop keeps the point 70% down the picture), and the words sit in the sky above it. */
+  .opening {
+    background: #08090c;
   }
-  .register-line {
-    transform: scaleX(var(--p));
+  .opening-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 70%;
   }
-  .register-name {
-    color: color-mix(in srgb, var(--c-gold) calc(var(--p) * 100%), var(--fg));
-  }
-  .register-row.is-near .register-name {
-    font-weight: 500;
-  }
-}
-
-@layer components {
-  /* Timeline: the still version is a native sideways scroller with snap. */
-  .tl-scroller {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-ink-line) transparent;
-    padding-block-end: 1rem;
-  }
-  .tl-panel {
-    scroll-snap-align: start;
-  }
-  .tl-progress {
+  .opening-run {
     display: none;
   }
-  .js-motion .tl-scroller {
-    overflow: visible;
-    scroll-snap-type: none;
-    padding-block-end: 0;
+  /* Tall screens: framing moved to components/chapters/opening/opening.css (13 Dec). */
+  .opening-video {
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-long);
   }
-  .js-motion .tl-progress {
-    display: block;
+  .opening-video.is-playing {
+    opacity: 1;
   }
-}
-
-@layer components {
-  /* Design room: slats exist only while motion runs. */
-  .slats {
-    display: none;
+  /* The sky zone (9 Dec). The 16:9 picture has the roofline 63% of the way down. On wide screens,
+     with object-fit: cover and the 70% crop above, the roofline lands at
+       min(63% of the height, 70% of the height − 7% of the picture's scaled height),
+     the second case being a screen wider than the picture, where the top is cropped off.
+     The zone runs from under the header to 1.25rem above that line (rounded up to 62% / 8% for
+     safety). The hero is the size container (cqh/cqw = its height/width), so this holds at any
+     screen size, and the type inside shrinks with the zone's own height (it is a container too). */
+  .opening {
+    container-type: size;
   }
-  .js-motion .slats {
-    display: grid;
+  .opening-sky {
+    --roof: min(62cqh, 70cqh - 4.5cqw); /* 16:9 picture: 8% ÷ (16/9) */
+    top: var(--header-h);
+    bottom: calc(100cqh - var(--roof) + 1.25rem);
+    container-type: size;
   }
-  @media (min-width: 1024px) {
-    [data-step-num] {
-      opacity: var(--num-o, 1);
+  /* Tall screens: the picture is not cropped (see above), so the roofline is at
+     100% − frame-b (0 since 13 Dec) − 37% of the picture's height; 38% is used for safety. */
+  @media (orientation: portrait) {
+    .opening-sky {
+      --roof: calc(100cqh - var(--frame-b) - var(--frame-h) * 0.38);
     }
   }
-}
-
-@layer components {
-  /* The drawing. Strokes stay about one screen pixel thin. */
-  .plan {
-    --plan-stroke: 46px;
-    stroke-width: var(--plan-stroke);
-    max-height: calc(100svh - var(--header-h) - 15rem);
+  /* Type: the usual size, unless the zone is too short for it. Room is left for the buttons
+     (a row from 640 px, a stack below) and their margin; the divisor is the headline's height in
+     ems (lines × line-height, plus a little). */
+  .opening-title {
+    font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 9.5rem) / 3.6);
+    line-height: 1.14;
+  }
+  :root[lang="ar"] .opening-title {
+    font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 9.5rem) / 3.1);
+    line-height: 1.4;
+  }
+  .opening-actions {
+    margin-top: min(2.25rem, 6cqh);
+  }
+  /* Phones (stacked buttons): both buttons at 75% of their usual size (9 Dec, quieter and more
+     air): width, height, padding, type and arrow. From 640 px they are a row at full size. */
+  @media (max-width: 639.98px) {
+    .opening-actions {
+      gap: 0.75rem;
+    }
+    .opening-actions .btn {
+      width: 75%;
+      min-height: calc(3.25rem * 0.75);
+      padding-inline: calc(1.75rem * 0.75);
+      gap: calc(0.75rem * 0.75);
+      /* Type is not scaled down with the box: kept readable (Brand Book 2026, 12 Dec). */
+      font-size: 0.7rem;
+    }
+    :root[lang="ar"] .opening-actions .btn {
+      font-size: 0.9rem;
+    }
+    .opening-actions .btn svg {
+      width: calc(1.375rem * 0.75);
+      height: auto;
+    }
+    .opening-actions .link-line {
+      font-size: 0.875em;
+    }
   }
   @media (min-width: 640px) {
-    .plan {
-      --plan-stroke: 30px;
+    .opening-title {
+      font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 6rem) / 3.6);
+    }
+    :root[lang="ar"] .opening-title {
+      font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 6rem) / 3.1);
     }
   }
-  @media (min-width: 1024px) {
-    .plan {
-      --plan-stroke: 24px;
-      max-height: calc(100svh - var(--header-h) - 7rem);
-    }
+  .opening-cue::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 40%;
+    background: var(--c-gold);
+    transform: translateY(-100%);
+    animation: cue 2.8s var(--ease-long) 3 forwards;
+    animation-delay: calc(var(--intro-hold) + 2s);
   }
-  .plan path[pathLength] {
-    stroke-dasharray: 1;
+  .intro-seen .opening-cue::after {
+    animation-delay: 1.5s;
   }
-  .plan-text {
-    font-family: var(--ff-label);
-  }
-  .plan-room-name {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .plan-marker {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .plan-pen {
+  .force-reduce .opening-cue::after {
     display: none;
   }
-  .js-motion .plan-pen {
-    display: inline;
-  }
-  .plan-ruler {
-    background:
-      repeating-linear-gradient(to right, color-mix(in srgb, var(--fg) 34%, transparent) 0 1px, transparent 1px 48px) top / 100% 100% no-repeat,
-      repeating-linear-gradient(to right, color-mix(in srgb, var(--fg) 22%, transparent) 0 1px, transparent 1px 8px) bottom / 100% 45% no-repeat;
-  }
+}
 
-  /* Start states, only while motion will run. */
-  .js-motion .plan path[pathLength] {
-    stroke-dashoffset: 1;
+@layer components {
+  /* Clients marquee: each row holds its list twice and slides by one list's width, forever.
+     Row 2 runs the other way. Hover pauses. Reduced motion: a still, wrapped, centred row. */
+  .marquee {
+    --marquee-gap: clamp(3rem, 6vw, 5.5rem);
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   }
-  .js-motion .plan [data-plan-wall] {
-    fill-opacity: 0;
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-s, 45s) linear infinite;
   }
-  .js-motion .plan [data-plan-label],
-  .js-motion .plan [data-plan-fig],
-  .js-motion .plan [data-plan-hatch],
-  .js-motion .plan [data-plan-marker],
-  .js-motion [data-plan-note] {
-    opacity: 0;
+  .marquee-reverse .marquee-track {
+    animation-direction: reverse;
   }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  .marquee-list {
+    display: flex;
+    align-items: center;
+    gap: var(--marquee-gap);
+    padding-inline-end: var(--marquee-gap);
+  }
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    min-height: 5rem;
+  }
+  [dir="rtl"] .marquee-track {
+    animation-name: marquee-rtl;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes marquee-rtl {
+    to {
+      transform: translateX(50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      mask-image: none;
+    }
+    .marquee-track {
+      animation: none;
+      width: auto;
+      justify-content: center;
+    }
+    .marquee-list {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 1.5rem;
+      padding-inline: var(--gutter);
+    }
+    .marquee-list[aria-hidden] {
+      display: none;
+    }
+  }
+  .force-reduce .marquee {
+    mask-image: none;
+  }
+  .force-reduce .marquee-track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .force-reduce .marquee-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+    padding-inline: var(--gutter);
+  }
+  .force-reduce .marquee-list[aria-hidden] {
+    display: none;
+  }
+}
+
+@layer components {
+  /* The drawing's plan styles: src/components/chapters/drawing/plan.css. */
   .js-motion .plan-steps > li {
     grid-area: 1 / 1;
   }
@@ -909,21 +1046,6 @@
 }
 
 @layer components {
-  /* Broadening: the tall scene and sticky stage exist only with motion. */
-  .js-motion .bro-scene {
-    height: calc(var(--bro-scene, 2.6) * 100svh);
-  }
-  .js-motion .bro-stage {
-    position: sticky;
-    top: 0;
-  }
-  .js-motion [data-bro-to] {
-    clip-path: inset(30% 34% 30% 34%);
-  }
-  .js-motion [data-bro-text] {
-    opacity: 0;
-  }
-
   /* Showroom map frame: a faint 28 px grid. */
   .map-frame {
     background-image:
@@ -934,73 +1056,25 @@
 }
 
 @layer components {
-  /* Hero walk: the tall scene and sticky stage exist only with motion. */
-  .js-motion .hero-scene:not([data-walk="off"]) {
-    height: calc(var(--hero-scene, 5.5) * 100svh);
+  /* Sticky stages: position lives here, not in a utility class, so the sticky rule can win. */
+  .descent-stage {
+    position: relative;
   }
-  .js-motion .hero-scene:not([data-walk="off"]) .hero-stage {
+}
+
+@layer components {
+  /* The descent (5b, 10 Dec): the tall scene and sticky stage exist only with motion. Save-Data
+     (data-descent="off") keeps the one-screen still. The canvas shows once it has drawn a frame. */
+  .js-motion .descent-scene:not([data-descent="off"]) {
+    height: calc(var(--descent-scene, 2.6) * 100svh);
+  }
+  .js-motion .descent-scene:not([data-descent="off"]) .descent-stage {
     position: sticky;
     top: 0;
   }
-  /* position lives here, not in a utility class, so the sticky rule above can win */
-  .hero-stage,
-  .bro-stage {
-    position: relative;
-  }
-  /* A full-bleed layer, so container units measure the whole frame (not the padded stage). */
-  .hero-wall {
-    container-type: size;
-  }
-  .hero-canvas {
+  .descent-canvas {
     opacity: 0;
-  }
-  /* A deeper navy behind the headline: from the bottom, and from the reading-start side,
-     so the year and the first line stay legible over the lit back walls. */
-  .hero-scrim {
-    background:
-      linear-gradient(to top, rgb(8 22 39 / 0.94) 0%, rgb(8 22 39 / 0.78) 36%, rgb(8 22 39 / 0.45) 62%, transparent 85%),
-      linear-gradient(to right, rgb(8 22 39 / 0.6) 0%, rgb(8 22 39 / 0.3) 45%, transparent 70%);
-  }
-  [dir="rtl"] .hero-scrim {
-    background:
-      linear-gradient(to top, rgb(8 22 39 / 0.94) 0%, rgb(8 22 39 / 0.78) 36%, rgb(8 22 39 / 0.45) 62%, transparent 85%),
-      linear-gradient(to left, rgb(8 22 39 / 0.6) 0%, rgb(8 22 39 / 0.3) 45%, transparent 70%);
-  }
-  [data-hero-room]:not(:first-child) {
-    opacity: 0;
-  }
-
-  /* The end card sits on the clear end wall. Positions are fractions of the frame, mapped through
-     the same "cover" crop the canvas uses, so the card stays on the wall at any screen shape.
-     The render is never mirrored, so these are physical left/top, in Arabic too. */
-  .hero-end {
-    --iw: max(100cqw, 100cqh * 16 / 9);
-    --ih: max(100cqh, 100cqw * 9 / 16);
-    /* The visible part of the clear wall: from just right of the plant (50% of the frame) to the
-       wall's right end (96%), trimmed to the screen. The card is centred in it and never wider,
-       so on near-square screens it shrinks instead of covering the plant. */
-    --wl: max(1rem, calc((100cqw - var(--iw)) / 2 + var(--iw) * 0.5));
-    --wr: min(calc(100cqw - 1rem), calc((100cqw - var(--iw)) / 2 + var(--iw) * 0.96));
-    --cw: min(26rem, calc(var(--wr) - var(--wl)));
-    position: absolute;
-    left: calc((var(--wl) + var(--wr)) / 2);
-    top: calc((100cqh - var(--ih)) / 2 + var(--ih) * 0.44);
-    translate: -50% -50%;
-    width: var(--cw);
-    display: none;
-  }
-  @media (orientation: portrait) {
-    .hero-end {
-      --iw: max(100cqw, 100cqh * 9 / 16);
-      --ih: max(100cqh, 100cqw * 16 / 9);
-      --cw: min(22rem, calc(var(--iw) * 0.6));
-      left: clamp(calc(var(--cw) / 2 + 1rem), calc((100cqw - var(--iw)) / 2 + var(--iw) * 0.66), calc(100cqw - var(--cw) / 2 - 1rem));
-      top: calc((100cqh - var(--ih)) / 2 + var(--ih) * 0.27);
-    }
-  }
-  .js-motion .hero-scene:not([data-walk="off"]) .hero-end {
-    display: block;
-    opacity: 0;
-    visibility: hidden;
   }
 }
+
+/* Projects (featured compositions, /projects grid, galleries, lightbox): src/components/projects/projects.css */

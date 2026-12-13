@@ -67,14 +67,14 @@ export const page = {
     en: "Tell us about your project. A project consultant will be in touch within one working day.",
   } as L,
   panel: {
-    year: { ar: "١٩٦٤", en: "1964" } as L,
+    year: { ar: "1964", en: "1964" } as L,
     trust: {
-      ar: "منذ ١٩٦٤ · موثوق من الوزارات والهيئات وكبرى الشركات في ليبيا",
+      ar: "منذ 1964 · موثوق من الوزارات والهيئات وكبرى الشركات في ليبيا",
       en: "Since 1964 · Trusted by Libya's ministries, institutions and largest companies",
     } as L,
-    /** Up to 7 confirmed names, at most 2 per group, in register order. */
+    /** Up to 7 confirmed client names, at most perGroup from each homepage logo row (content/pages/clients.ts). */
     maxNames: 7,
-    perGroup: 2,
+    perGroup: 4,
   },
 };
 
@@ -168,7 +168,7 @@ export const steps: Step[] = [
         kind: "file",
         name: "attachment",
         label: { ar: "أرفق المخططات أو جدول الكميات (اختياري)", en: "Attach drawings or a bill of quantities (optional)" },
-        hint: { ar: "PDF أو DWG أو صور أو جداول، حتى ١٠ ميغابايت.", en: "PDF, DWG, images or spreadsheets, up to 10 MB." },
+        hint: { ar: "PDF أو DWG أو صور أو جداول، حتى 10 ميغابايت.", en: "PDF, DWG, images or spreadsheets, up to 10 MB." },
         choose: { ar: "اختر ملفاً", en: "Choose a file" },
         remove: { ar: "إزالة الملف", en: "Remove file" },
         maxBytes: 10 * MB,

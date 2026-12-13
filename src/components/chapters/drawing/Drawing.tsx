@@ -1,22 +1,14 @@
 import { drawing } from "@/content/pages/home";
-import { twoDigit } from "@/lib/format";
 import type { ChapterProps } from "../registry";
 import { Plan } from "./Plan";
+import "./plan.css";
 
-/* Ch.8 The drawing: a floor plan that draws itself. Not from the copy deck; all its
-   wording needs the copywriter's review. */
-
-function Crosshair({ className }: { className: string }) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 12 12" className={`absolute size-[0.7rem] text-fg/50 ${className}`} fill="none" stroke="currentColor" strokeWidth="1">
-      <path d="M6 0v12M0 6h12" />
-    </svg>
-  );
-}
+/* 4. Planning & design: the executive office plan (the same room as the 3D render below). The
+   four-step box beside it was removed 13 Dec (its words stay in home.ts → drawing.steps, unused). The plan is an architect's presentation board (Plan.tsx); its title and
+   legend are bilingual on both pages, Arabic first. Wording needs the copywriter's review. */
 
 export function Drawing({ locale }: ChapterProps) {
   const d = drawing;
-  const total = d.steps.length;
   return (
     <div data-plan-stage="" className="flex min-h-svh items-center pb-6 pt-[calc(var(--header-h)+1.25rem)] sm:pb-10">
       <div className="shell grid w-full gap-y-5 sm:gap-y-8 lg:grid-cols-12 lg:gap-x-8">
@@ -30,46 +22,32 @@ export function Drawing({ locale }: ChapterProps) {
           </p>
         </div>
 
-        <figure className="plan-sheet relative border border-fg/14 px-3 pb-3 pt-7 lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
-          <div aria-hidden="true" className="plan-ruler absolute inset-x-3 top-2 h-3" />
-          <Crosshair className="start-1 top-1" />
-          <Crosshair className="end-1 top-1" />
-          <Plan locale={locale} label={d.planLabel[locale]} />
-          <figcaption className="mt-4 grid gap-3">
-            <ol className="flex flex-wrap gap-x-6 gap-y-2">
+        <figure className="oplan-figure lg:col-span-8 lg:col-start-5 lg:row-span-2 lg:row-start-1">
+          <div className="oplan-frame">
+            <Plan label={d.planLabel[locale]} />
+          </div>
+          <figcaption className="oplan-caption oplan-type">
+            <p data-plan-note="" className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span aria-hidden="true" className="oplan-dot" />
+              <span lang="ar" className="text-[0.95rem]">{d.planTitle.ar}</span>
+              <span lang="en" dir="ltr" className="text-[0.62rem] uppercase tracking-[0.24em] text-fg/60">{d.planTitle.en}</span>
+            </p>
+            <ol className="mt-3 flex flex-wrap gap-x-7 gap-y-2.5">
               {d.legend.map((note, i) => (
                 <li key={i} data-plan-note="" className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="label num grid size-5 shrink-0 place-items-center bg-gold text-[0.62rem] text-ink">
-                    {twoDigit(i + 1, locale)}
+                  <span aria-hidden="true" className="oplan-num">{i + 1}</span>
+                  <span className="grid leading-tight">
+                    <span lang="ar" className="text-[0.82rem]">{note.ar}</span>
+                    <span lang="en" dir="ltr" className="text-start text-[0.6rem] uppercase tracking-[0.16em] text-fg/55">{note.en}</span>
                   </span>
-                  <span className="text-[0.8rem] text-fg/75">{note[locale]}</span>
                 </li>
               ))}
             </ol>
-            <p className="text-[0.72rem] text-fg/50">{d.smallPrint[locale]}</p>
+            <p data-plan-note="" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="mt-3 text-[0.68rem] text-fg/50">
+              {d.smallPrint[locale]}
+            </p>
           </figcaption>
         </figure>
-
-        <div data-plan-panel="" className="w-full max-w-[26rem] self-start border border-fg/14 lg:col-span-4 lg:row-start-2 lg:mt-10">
-          <div className="label flex items-center gap-4 bg-fg px-4 py-2.5 text-[0.72rem] tracking-[0.18em] text-bg">
-            <span className="num whitespace-nowrap">
-              <span data-plan-current="">{twoDigit(total, locale)}</span> <span className="opacity-55">/ {twoDigit(total, locale)}</span>
-            </span>
-            <span className="relative h-px flex-1 bg-bg/25" aria-hidden="true">
-              <span data-plan-progress="" className="absolute inset-0 origin-left bg-gold [[dir=rtl]_&]:origin-right" />
-            </span>
-          </div>
-          <ol data-plan-steps="" className="plan-steps grid gap-[0.9rem] p-[0.9rem]">
-            {d.steps.map((s, i) => (
-              <li key={i}>
-                <p className="label text-[0.72rem] uppercase tracking-[0.18em] text-accent">
-                  <span className="num">{twoDigit(i + 1, locale)}</span> · {s.title[locale]}
-                </p>
-                <p className="mt-1 text-[0.95rem] text-fg/80">{s.text[locale]}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
       </div>
     </div>
   );

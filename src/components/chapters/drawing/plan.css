@@ -1,0 +1,87 @@
+/* The executive office plan in the Drawing section (homepage 5). Imported by Drawing.tsx.
+   Kept out of globals.css because the dev server stops picking up edits there. */
+
+@layer components {
+  /* The drawing (12 Dec): the executive office plan, an architect's presentation board
+     (components/chapters/drawing/Plan.tsx). Below 1024 px the frame crops the empty paper and
+     enlarges the room, so the plan stays legible without adding height; axes and dimensions hide. */
+  .oplan-type {
+    font-family: var(--ff-display);
+    font-weight: var(--fw-display);
+  }
+  .oplan-frame {
+    position: relative;
+    overflow: hidden;
+    height: 15.5rem;
+  }
+  .oplan {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 128%;
+    width: auto;
+    aspect-ratio: 1;
+    max-width: none;
+    translate: -50% -50%;
+  }
+  .oplan [data-plan-wide] {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .oplan-frame {
+      height: 26rem;
+    }
+    .oplan {
+      height: 116%;
+    }
+  }
+  @media (min-width: 1024px) {
+    .oplan-frame {
+      height: auto;
+      overflow: visible;
+    }
+    .oplan {
+      position: static;
+      translate: none;
+      width: min(100%, calc(100svh - var(--header-h) - 14rem));
+      height: auto;
+      margin-inline: auto;
+    }
+    .oplan [data-plan-wide] {
+      display: inline;
+    }
+    .oplan-caption {
+      width: min(100%, calc(100svh - var(--header-h) - 14rem));
+      margin-inline: auto;
+    }
+  }
+  .oplan-caption {
+    margin-top: 0.75rem;
+  }
+  .oplan-dot {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    align-self: center;
+  }
+  .oplan-num {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    flex-shrink: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    line-height: 1;
+  }
+
+  /* Start states, only while motion will run. */
+  .js-motion .oplan [data-plan-layer],
+  .js-motion [data-plan-note] {
+    opacity: 0;
+  }
+}

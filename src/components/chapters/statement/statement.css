@@ -1,0 +1,136 @@
+/* 1b. Statement (Statement.tsx). Its own file, imported by the component, because the dev server
+   sometimes stops picking up globals.css edits. Brand Book 2026 type: the sentence in Alexandria
+   Light, numbers in Alexandria Light too (13 Dec: lighter than the site's bold .num, by request),
+   pillar lines in IBM Plex Sans Arabic. */
+@layer components {
+  /* 13 Dec: the lit showroom reflected in the blue, like on a polished floor (Statement.tsx). The
+     frame is the hero's own picture at the hero's size and crop (it reuses .opening/.opening-media),
+     flipped top to bottom, so the seam shows the same colours on both sides. It is blurred a little
+     and masked: whole at the seam, a faint glow after, gone by about a third of a screen. */
+  .st {
+    position: relative;
+  }
+  .st-reflect {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: clamp(13rem, 34svh, 20rem);
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.85) 8%, rgb(0 0 0 / 0.6) 20%, rgb(0 0 0 / 0.34) 38%, rgb(0 0 0 / 0.15) 60%, rgb(0 0 0 / 0.05) 80%, transparent);
+    mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.85) 8%, rgb(0 0 0 / 0.6) 20%, rgb(0 0 0 / 0.34) 38%, rgb(0 0 0 / 0.15) 60%, rgb(0 0 0 / 0.05) 80%, transparent);
+  }
+  /* Set 16px up, so the blur's soft edge is cut off and the seam stays one colour. */
+  .st-reflect-frame {
+    position: absolute;
+    inset-inline: -16px;
+    top: -16px;
+    transform: scaleY(-1);
+    filter: blur(6px);
+  }
+  /* The hero's own bottom darkening, so the two sides of the seam match. */
+  .st-reflect-shade {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 16%;
+    background: linear-gradient(to top, rgb(5 6 9 / 0.5), transparent);
+  }
+  .st > .shell {
+    position: relative;
+  }
+  .st-text {
+    max-width: 30ch;
+    font-size: clamp(1.6rem, 3.3vw, 3rem);
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  :root[lang="ar"] .st-text {
+    max-width: 34ch;
+    font-size: clamp(1.45rem, 2.9vw, 2.6rem);
+    line-height: 1.62;
+  }
+  .st-text .st-num {
+    color: var(--accent);
+  }
+  /* A number keeps its final width while it counts, so the sentence never reflows. */
+  .st-num {
+    display: inline-block;
+    text-align: center;
+    font-family: var(--ff-display);
+    font-weight: var(--fw-display);
+  }
+
+  .st-pillars {
+    display: grid;
+    gap: 2.75rem;
+    margin-top: clamp(4.5rem, 13vh, 9rem);
+  }
+  @media (min-width: 768px) {
+    .st-pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+  .st-pillar {
+    display: flex;
+    flex-direction: column;
+  }
+  .st-rule {
+    display: block;
+    height: 1px;
+    background: color-mix(in srgb, var(--fg) 20%, transparent);
+    transform-origin: right;
+  }
+  :root[dir="ltr"] .st-rule {
+    transform-origin: left;
+  }
+  .st-title {
+    margin-top: 1.5rem;
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    line-height: 1.35;
+  }
+  :root[lang="ar"] .st-title {
+    line-height: 1.6;
+  }
+  .st-line {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--fg) 70%, transparent);
+  }
+  :root[lang="ar"] .st-line {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+  .st-line .st-num {
+    color: var(--fg);
+  }
+
+  /* Phones (13 Dec): the whole section fits on one screen under the header, so less padding,
+     a smaller sentence and tighter pillars. Desktop is unchanged. */
+  @media (max-width: 767px) {
+    .st.chapter-pad {
+      padding-block: 2.75rem;
+    }
+    :root[lang="ar"] .st-text,
+    .st-text {
+      font-size: 1.3rem;
+      line-height: 1.55;
+    }
+    .st-pillars {
+      gap: 1.4rem;
+      margin-top: 2.25rem;
+    }
+    .st-title {
+      margin-top: 0.85rem;
+      font-size: 1.1rem;
+    }
+    .st-line,
+    :root[lang="ar"] .st-line {
+      margin-top: 0.2rem;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+  }
+}
