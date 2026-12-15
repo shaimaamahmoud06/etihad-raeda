@@ -127,8 +127,10 @@ export const walk = {
 export const descentPlayer = {
   /** IntersectionObserver margin: active from 20 screens before the section to 2 screens after it. */
   activeMargin: "200% 0px 2000% 0px",
-  /** Blend only true neighbours (frames 7–8 px apart on screen); never dissolve across a gap. */
-  blendGap: 1,
+  /** 0 = never blend: every picture is one whole frame, like video. 15 Dec: with 1 (blend true
+      neighbours) the canvas showed two frames mixed for almost every scroll position (469 of 481
+      samples), which read as a faded, ghosted image while moving, worse since the frames were halved. */
+  blendGap: 0,
   /** Where, as progress through the scroll (0–1), the line over the render starts to rise in, and
       the products button after it (13 Dec). Each takes about 0.07 of the scroll. */
   lineAt: 0.55,

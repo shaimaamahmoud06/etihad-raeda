@@ -15,7 +15,7 @@ const manifests = { desktop: desktopManifest as unknown as Manifest, phone: phon
 
 /* The descent: the scroll through the tall scene drives the frame player. Frames start loading once
    screen 1's film is ready (openingReady), while the visitor is still reading the sections above, and
-   stay loaded until the visitor is well past. Only true neighbours are blended, and a still picture
+   stay loaded until the visitor is well past. Frames are never blended (blendGap 0), and a still picture
    settles on one whole frame: no dissolves, no ghosting. */
 export function descentMotion(section: HTMLElement) {
   const scene = section.querySelector<HTMLElement>("[data-descent-scene]");

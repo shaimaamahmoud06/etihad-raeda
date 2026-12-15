@@ -72,7 +72,7 @@ type Options = {
   /** Frames with transparency (the office descent): the canvas keeps its alpha and is cleared before
       each draw. Default: opaque frames. */
   transparent?: boolean;
-  /** Overrides walk.blendGap for this sequence. 1 = blend only true neighbours; a frame that isn't
+  /** Overrides walk.blendGap for this sequence. 0 = never blend; 1 = blend only true neighbours; a frame that isn't
       ready yet shows the nearer ready frame (a tiny step) instead of a dissolve across the gap. */
   blendGap?: number;
   /** When the scroll stops, glide to the nearest whole frame, so a still picture is one sharp
