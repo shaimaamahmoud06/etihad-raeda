@@ -8,11 +8,12 @@ import type { ChapterProps } from "../registry";
 /* 3. Selected projects: a headline and one short line, then the three featured projects as layered
    editorial compositions (big Arabic name over the cover's edge, italic accent, real metadata, glass
    card). Each links to its place on /projects; "See all projects" sits under them.
-   Data: src/content/pages/projects.ts. Brief: docs/HOMEPAGE.md → "3. Selected projects". */
+   Data: lib/projects/data.ts (API/fallback) merged onto src/content/pages/projects.ts photos. Brief: docs/HOMEPAGE.md → "3. Selected projects". */
 
-export function SelectedWork({ locale }: ChapterProps) {
+export function SelectedWork({ locale, featuredProjects }: ChapterProps) {
   const w = selectedWork;
-  const items = w.items;
+  // Featured order/names from the catalogue API (lib/projects/data.ts), not the static list.
+  const items = featuredProjects.slice(0, w.count);
   return (
     <div className="chapter-pad">
       <div className="shell">

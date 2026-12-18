@@ -1,85 +1,61 @@
 import { cacheLife } from "next/cache";
-import seed from "@/content/products/catalogue.json";
 import coverPicks from "@/content/products/category-covers.json";
-import type { CatalogueRows, Category, CategoryCover, Product, ProductCard } from "./types";
+import {
+  fallbackCatalogue,
+  fetchAllProducts,
+  fetchCategories,
+  fetchProductDetail,
+  type ApiCategory,
+  type ApiProduct,
+} from "@/lib/raeda-api";
+import type { Category, CategoryCover, Product, ProductCard } from "./types";
 
 /* Server only (it reads the whole catalogue). The product data layer: the only place that knows where products come from.
    Pages and components call getCategories(), getProducts(), getProductCards() and getProduct().
 
-   Today: the seed rows in src/content/products/catalogue.json (npm run products).
-   Later: Supabase. Set SUPABASE_URL and SUPABASE_ANON_KEY (server environment, the public anon key;
-   the service-role key never goes here) and the rows are read from its REST API instead. RLS
-   returns published rows only. If Supabase is slow or unreachable, the seed rows are used, so the
-   page is never blank. Nothing else changes: the rows have the same columns in both. */
-
-const SUPABASE_TIMEOUT_MS = 4000;
-
-async function fromSupabase(url: string, key: string): Promise<CatalogueRows> {
-  const get = async <T>(table: string, query: string): Promise<T> => {
-    const res = await fetch(`${url}/rest/v1/${table}?${query}`, {
-      headers: { apikey: key, authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`${table}: HTTP ${res.status}`);
-    return res.json() as Promise<T>;
-  };
-  const [categories, products, product_images] = await Promise.all([
-    get<CatalogueRows["categories"]>("categories", "select=*&order=sort_order"),
-    get<CatalogueRows["products"]>("products", "select=*&order=sort_order"),
-    get<CatalogueRows["product_images"]>("product_images", "select=*&order=sort_order&limit=10000"),
-  ]);
-  if (!products.length) throw new Error("no products");
-  return { categories, products, product_images };
-}
-
-async function loadRows(): Promise<{ rows: CatalogueRows; source: "supabase" | "seed" }> {
-  "use cache";
-  cacheLife("hours");
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (url && key) {
-    try {
-      return { rows: await fromSupabase(url, key), source: "supabase" };
-    } catch (e) {
-      console.error("[products] Supabase unreachable, using the seed data:", e);
-    }
-  }
-  return { rows: seed as CatalogueRows, source: "seed" };
-}
-
-/** Card picture: a pre-made thumbnail for imported items, the main picture for anything added later. */
-const thumbOf = (p: CatalogueRows["products"][number]) =>
-  p.legacy_id != null ? `/products/thumbs/${p.legacy_id}.webp` : p.main_image_url;
+   Source: the Etihad Raeda catalogue API on Libyan Spider (RAEDA_API_BASE_URL,
+   default https://api.raeda.ly), fetched server-side with retry/gzip/pagination
+   in lib/raeda-api.ts. If the API is unreachable or returns something unusable,
+   the committed snapshot src/content/products/fallback-catalogue.json is used,
+   so the page is never blank. Regenerate that snapshot after catalogue changes
+   (api-staging tools/build_seed.py or bin/generate-fallback.php) and commit it.
+   No Supabase, and no price/monetary fields anywhere. */
 
 type Catalogue = { categories: Category[]; products: Product[] };
+type Loaded = Catalogue & { source: "api" | "fallback" };
 
-async function catalogue(): Promise<Catalogue> {
-  const { rows } = await loadRows();
-  const cats = rows.categories.filter((c) => c.is_published).sort((a, b) => a.sort_order - b.sort_order);
-  const catById = new Map<number, Category>(
-    cats.map((c) => [c.id, { slug: c.slug, name: { ar: c.name_ar, en: c.name_en }, count: 0, cover: null }]),
+/** Card picture: a pre-made thumbnail for imported items, the main picture for anything added later. */
+const thumbOf = (p: ApiProduct) =>
+  p.legacy_id != null ? `/products/thumbs/${p.legacy_id}.webp` : (p.cover_image_url ?? "");
+
+const imageUrls = (p: ApiProduct): string[] => {
+  const urls = (p.images ?? []).map((img) => (typeof img === "string" ? img : img.url));
+  if (p.cover_image_url && !urls.includes(p.cover_image_url)) urls.unshift(p.cover_image_url);
+  return urls;
+};
+
+function mapCatalogue(apiCategories: ApiCategory[], apiProducts: ApiProduct[]): Catalogue {
+  const cats = [...apiCategories].sort((a, b) => a.sort_order - b.sort_order);
+  const catBySlug = new Map<string, Category>(
+    cats.map((c) => [c.slug, { slug: c.slug, name: { ar: c.name_ar, en: c.name_en }, count: 0, cover: null }]),
   );
-  const catOrder = new Map(cats.map((c, i) => [c.id, i]));
-
-  const gallery = new Map<number, CatalogueRows["product_images"]>();
-  for (const img of rows.product_images) {
-    const list = gallery.get(img.product_id) ?? [];
-    list.push(img);
-    gallery.set(img.product_id, list);
-  }
+  const catOrder = new Map(cats.map((c, i) => [c.slug, i]));
+  const slugOf = (p: ApiProduct) => p.category?.slug ?? p.category_slug ?? "";
 
   const products: Product[] = [];
   // Grouped by category (in the categories' order), then each product's own order, so "All"
-  // reads as the categories one after another.
-  const ordered = [...rows.products].sort(
+  // reads as the categories one after another. The API list already arrives in this order;
+  // the fallback snapshot is sorted the same way here.
+  const ordered = [...apiProducts].sort(
     (a, b) =>
-      (catOrder.get(a.category_id) ?? Infinity) - (catOrder.get(b.category_id) ?? Infinity) || a.sort_order - b.sort_order,
+      (catOrder.get(slugOf(a)) ?? Infinity) - (catOrder.get(slugOf(b)) ?? Infinity) ||
+      (a.sort_order ?? 0) - (b.sort_order ?? 0),
   );
   for (const p of ordered) {
-    const category = catById.get(p.category_id);
-    if (!p.is_published || !category) continue;
+    const category = catBySlug.get(slugOf(p));
+    if (!category || !p.cover_image_url) continue;
     category.count++;
-    const alt = p.alt_text || `${p.name_en} — ${category.name.en}`;
+    const alt = `${p.name_en} — ${category.name.en}`;
     products.push({
       slug: p.slug,
       name: p.name_en,
@@ -87,24 +63,21 @@ async function catalogue(): Promise<Catalogue> {
       code: p.code,
       category,
       thumbUrl: thumbOf(p),
-      imageUrl: p.main_image_url,
+      imageUrl: p.cover_image_url,
       alt,
       featured: p.is_featured,
-      description: { en: p.description_en, ar: p.description_ar },
-      images: [
-        { url: p.main_image_url, alt },
-        ...(gallery.get(p.id) ?? [])
-          .sort((a, b) => a.sort_order - b.sort_order)
-          .map((g) => ({ url: g.image_url, alt: g.alt_text || alt })),
-      ],
+      description: { en: p.description_en ?? null, ar: p.description_ar ?? null },
+      images: imageUrls(p).map((url) => ({ url, alt })),
     });
   }
+  if (products.length === 0) throw new Error("no products mapped");
+
   // Covers: only a product that is published and really in that category.
   const picks = coverPicks as Record<string, { legacy_id?: number; fit?: string } | string>;
-  for (const category of catById.values()) {
+  for (const category of catBySlug.values()) {
     const pick = picks[category.slug];
     if (typeof pick !== "object" || pick.legacy_id == null) continue;
-    const row = rows.products.find((r) => r.legacy_id === pick.legacy_id);
+    const row = apiProducts.find((r) => r.legacy_id === pick.legacy_id);
     const product = row && products.find((x) => x.slug === row.slug);
     if (!product || product.category !== category) continue;
     const cover: CategoryCover = {
@@ -114,15 +87,38 @@ async function catalogue(): Promise<Catalogue> {
     };
     category.cover = cover;
   }
-  return { categories: [...catById.values()], products };
+  return { categories: [...catBySlug.values()], products };
+}
+
+async function loadCatalogue(): Promise<Loaded> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const [categories, products] = await Promise.all([fetchCategories(), fetchAllProducts()]);
+    return { ...mapCatalogue(categories, products), source: "api" };
+  } catch (e) {
+    console.error("[products] Raeda API unreachable, using the fallback snapshot:", e);
+    return {
+      ...mapCatalogue(fallbackCatalogue.categories, fallbackCatalogue.products),
+      source: "fallback",
+    };
+  }
+}
+
+async function loadProductDetail(slug: string): Promise<ApiProduct> {
+  "use cache";
+  cacheLife("minutes");
+  return fetchProductDetail(slug);
 }
 
 export async function getCategories(): Promise<Category[]> {
-  return (await catalogue()).categories;
+  return (await loadCatalogue()).categories;
 }
 
+/** List shape: from the API this carries cover images only (no descriptions/galleries);
+    getProduct(slug) is the full detail. From the fallback snapshot it is already full. */
 export async function getProducts(): Promise<Product[]> {
-  return (await catalogue()).products;
+  return (await loadCatalogue()).products;
 }
 
 export async function getProductCards(): Promise<ProductCard[]> {
@@ -137,7 +133,27 @@ export async function getProductCards(): Promise<ProductCard[]> {
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
-  return (await getProducts()).find((p) => p.slug === slug) ?? null;
+  const { products, source } = await loadCatalogue();
+  const base = products.find((p) => p.slug === slug);
+  if (!base) return null; // Unknown/unpublished in the live list: never resurrect from fallback.
+  if (source === "fallback") return base;
+  try {
+    const detail = await loadProductDetail(slug);
+    const urls = imageUrls(detail);
+    return {
+      ...base,
+      name: detail.name_en,
+      nameAr: detail.name_ar,
+      code: detail.code,
+      featured: detail.is_featured,
+      description: { en: detail.description_en ?? null, ar: detail.description_ar ?? null },
+      imageUrl: detail.cover_image_url ?? base.imageUrl,
+      images: (urls.length ? urls : [base.imageUrl]).map((url) => ({ url, alt: base.alt })),
+    };
+  } catch (e) {
+    console.error(`[products] detail for ${slug} unreachable, serving list shape:`, e);
+    return base;
+  }
 }
 
 /** The featured product (the page's hero chair), if one is marked. */
