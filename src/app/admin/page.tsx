@@ -48,22 +48,22 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [user, setUser] = useState<AdminUser | null>(null);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>("Checking session…");
+  const [status, setStatus] = useState<string>("جارٍ التحقق من الجلسة…");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api<{ user: AdminUser }>("/api/admin/me")
       .then(({ user: me }) => {
         setUser(me);
-        setStatus("Signed in. Log in again to enable edits (CSRF token is memory-only).");
+        setStatus("تم تسجيل الدخول. سجّل الدخول مجدداً لتفعيل التعديل.");
       })
-      .catch(() => setStatus("Not signed in."));
+      .catch(() => setStatus("غير مسجّل الدخول."));
   }, []);
 
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setStatus("Signing in…");
+    setStatus("جارٍ تسجيل الدخول…");
     try {
       const data = await api<{ user: AdminUser; csrf_token: string }>("/api/admin/login", {
         method: "POST",
@@ -72,9 +72,9 @@ export default function AdminPage() {
       setUser(data.user);
       setCsrfToken(data.csrf_token);
       setPassword("");
-      setStatus("Signed in. Edit screens are not built yet; this scaffold proves auth + CSRF wiring.");
+      setStatus("تم تسجيل الدخول بنجاح.");
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Login failed.");
+      setStatus(err instanceof Error ? err.message : "فشل تسجيل الدخول.");
     } finally {
       setBusy(false);
     }
@@ -86,12 +86,12 @@ export default function AdminPage() {
       await api("/api/admin/logout", { method: "POST", body: "{}" }, csrfToken);
       setUser(null);
       setCsrfToken(null);
-      setStatus("Signed out.");
+      setStatus("تم تسجيل الخروج.");
     } catch (err) {
       setStatus(
         err instanceof Error
-          ? `${err.message} If this is a CSRF error after a reload, log in again first.`
-          : "Logout failed.",
+          ? `${err.message} إذا حدث هذا بعد تحديث الصفحة، سجّل الدخول مجدداً أولاً.`
+          : "فشل تسجيل الخروج.",
       );
     } finally {
       setBusy(false);
@@ -100,7 +100,7 @@ export default function AdminPage() {
 
   return (
     <main style={{ maxWidth: 420, margin: "10vh auto", padding: 24 }}>
-      <h1 style={{ fontSize: 24 }}>Etihad Raeda — Admin</h1>
+      <h1 style={{ fontSize: 24 }}>الاتحاد الرائدة — لوحة الإدارة</h1>
       <p role="status">{status}</p>
       {user ? (
         <>
@@ -108,35 +108,35 @@ export default function AdminPage() {
             {user.display_name ?? user.email} ({user.email})
           </p>
           <button type="button" onClick={onLogout} disabled={busy}>
-            Log out
+            تسجيل الخروج
           </button>
         </>
       ) : (
         <form onSubmit={onLogin} style={{ display: "grid", gap: 12 }}>
           <label>
-            Email
+            البريد الإلكتروني
             <input
               type="email"
               autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              style={{ display: "block", width: "100%", padding: 8 }}
+              style={{ display: "block", width: "100%", padding: 8, direction: "ltr", textAlign: "left" }}
             />
           </label>
           <label>
-            Password
+            كلمة المرور
             <input
               type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={{ display: "block", width: "100%", padding: 8 }}
+              style={{ display: "block", width: "100%", padding: 8, direction: "ltr", textAlign: "left" }}
             />
           </label>
           <button type="submit" disabled={busy}>
-            Log in
+            تسجيل الدخول
           </button>
         </form>
       )}
