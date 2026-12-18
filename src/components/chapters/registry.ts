@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ChapterName } from "@/content/pages/home";
 import type { Locale } from "@/content/types";
+import type { ProjectView } from "@/content/pages/projects";
 import { Opening } from "./opening/Opening";
 import { Statement } from "./statement/Statement";
 import { Clients } from "./clients/Clients";
@@ -18,7 +19,12 @@ import { Closing } from "./closing/Closing";
    To add a section: make its folder here, add it below, and add its name to chapterOrder
    and chapterTones in src/content/pages/home.ts. */
 
-export type ChapterProps = { locale: Locale; pageUrl: string };
+export type ChapterProps = {
+  locale: Locale;
+  pageUrl: string;
+  /** Featured projects from lib/projects/data.ts (API/fallback), for SelectedWork. */
+  featuredProjects: ProjectView[];
+};
 
 type Entry = { Component: ComponentType<ChapterProps>; depth: boolean; className?: string };
 

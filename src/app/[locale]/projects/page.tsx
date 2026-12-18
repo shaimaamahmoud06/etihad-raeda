@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { featuredProjects, otherProjects, projects } from "@/content/pages/projects";
+import { projects } from "@/content/pages/projects";
+import { getFeaturedProjects, getOtherProjects } from "@/lib/projects/data";
 import type { Locale } from "@/content/types";
 import { localePath } from "@/lib/format";
 import { ChapterShell } from "@/components/chapters/ChapterShell";
@@ -14,7 +15,7 @@ import { SplitWords } from "@/components/ui/SplitWords";
 /* /projects: an editorial index. The featured three first, as large compositions (each has an id,
    so the homepage can link to its place), then the rest in an offset two-column grid with an
    occasional full-width panorama. One column on phones. Every card opens its gallery.
-   Data: src/content/pages/projects.ts. Brief: docs/HOMEPAGE.md → "The projects page". */
+   Data: lib/projects/data.ts (API/fallback) merged onto src/content/pages/projects.ts photos. Brief: docs/HOMEPAGE.md → "The projects page". */
 
 /** Which of the other projects get a full-width panorama card (by position in that list). */
 const PANORAMA_AT = new Set([2, 7]);
@@ -51,6 +52,10 @@ export default async function ProjectsPage({ params }: PageProps<"/[locale]/proj
   setRequestLocale(locale);
   const l = locale as Locale;
   const p = projects;
+  const [featuredProjects, otherProjects] = await Promise.all([
+    getFeaturedProjects(),
+    getOtherProjects(),
+  ]);
 
   const tiles = layoutTiles(otherProjects.length).map((t, i) => ({ ...t, item: otherProjects[i] }));
 

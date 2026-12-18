@@ -11,6 +11,7 @@ import { localePath } from "@/lib/format";
 import { Intro } from "@/components/layout/Intro";
 import { ChapterShell } from "@/components/chapters/ChapterShell";
 import { registry } from "@/components/chapters/registry";
+import { getFeaturedProjects } from "@/lib/projects/data";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -33,6 +34,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const l = locale as Locale;
   const pageUrl = meta.siteUrl + localePath("/", l);
   const shown = [...chapterOrder];
+  const featuredProjects = await getFeaturedProjects();
 
   return (
     <>
@@ -51,7 +53,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             depth={entry.depth && effects.depthExit}
             className={entry.className}
           >
-            <entry.Component locale={l} pageUrl={pageUrl} />
+            <entry.Component locale={l} pageUrl={pageUrl} featuredProjects={featuredProjects} />
           </ChapterShell>
         );
       })}
