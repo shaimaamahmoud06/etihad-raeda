@@ -1,6 +1,9 @@
 /* The one product shape the site uses, whatever the source (seed file today, Supabase later).
    Rows from the database (snake_case, see supabase/migrations/) become these in lib/products/data.ts. */
 
+/** Where a product was made, when the client has confirmed it. Null = unknown, never guessed. */
+export type ProductOrigin = "italian" | "dutch" | "turkish" | "chinese";
+
 /** The three tables, as rows. The seed file and Supabase both give exactly this. */
 export type CatalogueRows = {
   categories: {
@@ -19,6 +22,7 @@ export type CatalogueRows = {
     name_en: string;
     name_ar: string | null;
     code: string | null;
+    origin?: ProductOrigin | null;
     description_en: string | null;
     description_ar: string | null;
     main_image_url: string;
@@ -61,6 +65,8 @@ export type Product = {
   name: string;
   nameAr: string | null;
   code: string | null;
+  /** Confirmed origin only; null = unknown and shown nowhere. */
+  origin: ProductOrigin | null;
   category: Category;
   /** Small, fixed-size picture for cards. */
   thumbUrl: string;
@@ -74,4 +80,4 @@ export type Product = {
 };
 
 /** What a card needs; the grid gets only this, the detail view fetches the full Product. */
-export type ProductCard = Pick<Product, "slug" | "name" | "code" | "thumbUrl" | "alt"> & { categorySlug: string };
+export type ProductCard = Pick<Product, "slug" | "name" | "code" | "origin" | "thumbUrl" | "alt"> & { categorySlug: string };

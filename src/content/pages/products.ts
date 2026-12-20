@@ -50,6 +50,16 @@ export const productsPage = {
 
   code: { ar: "الرمز", en: "Code" } as L,
   category: { ar: "الفئة", en: "Category" } as L,
+  /** Confirmed origin only; unknown products show no origin text anywhere. */
+  origin: { ar: "المنشأ", en: "Origin" } as L,
+  originFilter: { ar: "المنشأ", en: "Origin" } as L,
+  allOrigins: { ar: "كل المناشئ", en: "All origins" } as L,
+  origins: {
+    italian: { ar: "إيطالي", en: "Italian" } as L,
+    dutch: { ar: "هولندي", en: "Dutch" } as L,
+    turkish: { ar: "تركي", en: "Turkish" } as L,
+    chinese: { ar: "صيني", en: "Chinese" } as L,
+  },
   ask: { ar: "اسأل على واتساب", en: "Ask on WhatsApp" } as L,
   close: { ar: "إغلاق", en: "Close" } as L,
   prev: { ar: "الصورة السابقة", en: "Previous picture" } as L,

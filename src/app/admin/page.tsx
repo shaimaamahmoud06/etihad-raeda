@@ -60,7 +60,7 @@ type AdminUser = { id: number; email: string; display_name?: string | null; role
 type Entity = "products" | "projects" | "categories";
 type Tab = "overview" | Entity;
 type Row = Record<string, unknown>;
-type Meta = { page?: number; per_page?: number; total?: number; last_page?: number; total_pages?: number };
+type Meta = { page?: number; per_page?: number; total?: number; last_page?: number; total_pages?: number; pagination?: Row };
 type ListResult = { data: Row[]; meta?: Meta };
 type Toast = { id: number; kind: "success" | "error" | "info"; text: string };
 type ImageRow = {
@@ -82,6 +82,8 @@ type FieldDef = {
   placeholder?: string;
   min?: number;
   max?: number;
+  /** Fixed choices for a select; without them a select lists the categories. */
+  options?: [string, string][];
 };
 type FormState = {
   entity: Entity;
@@ -138,12 +140,33 @@ function extractImages(detail: Row): ImageRow[] {
     .sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order || a.id - b.id);
 }
 
+/** Confirmed origins only — unknown stays empty and is never guessed. */
+const ORIGIN_LABEL_AR: Record<string, string> = {
+  italian: "إيطالي",
+  dutch: "هولندي",
+  turkish: "تركي",
+  chinese: "صيني",
+};
+
 const PRODUCT_FIELDS: FieldDef[] = [
   { key: "category_id", label: "التصنيف", kind: "select", required: true },
   { key: "name_ar", label: "الاسم بالعربية", kind: "text", placeholder: "مثال: كرسي تنفيذي" },
   { key: "name_en", label: "الاسم بالإنجليزية", kind: "text", required: true, ltr: true, placeholder: "Executive Chair" },
   { key: "slug", label: "الرابط المختصر (slug)", kind: "text", required: true, ltr: true, placeholder: "executive-chair", hint: "أحرف إنجليزية صغيرة وأرقام وشرطات فقط." },
   { key: "code", label: "الكود", kind: "text", ltr: true, placeholder: "CH-001" },
+  {
+    key: "origin",
+    label: "المنشأ",
+    kind: "select",
+    hint: "اتركه «غير معروف» ما لم يكن المنشأ مؤكداً — لا يُخمَّن أبداً.",
+    options: [
+      ["", "غير معروف (لا يظهر على الموقع)"],
+      ["italian", "إيطالي — Italian"],
+      ["dutch", "هولندي — Dutch"],
+      ["turkish", "تركي — Turkish"],
+      ["chinese", "صيني — Chinese"],
+    ],
+  },
   { key: "description_ar", label: "الوصف بالعربية", kind: "textarea" },
   { key: "description_en", label: "الوصف بالإنجليزية", kind: "textarea", ltr: true },
   { key: "sort_order", label: "ترتيب العرض", kind: "number", hint: "الأصغر يظهر أولاً." },
@@ -608,7 +631,7 @@ export default function AdminPage() {
   const [health, setHealth] = useState<string | null>(null);
   const [categoryOptions, setCategoryOptions] = useState<Row[]>([]);
   const [lists, setLists] = useState<Record<Entity, ListState>>({ products: EMPTY_LIST, projects: EMPTY_LIST, categories: EMPTY_LIST });
-  const [productFilters, setProductFilters] = useState({ q: "", category_id: "", is_published: "", is_featured: "", page: 1 });
+  const [productFilters, setProductFilters] = useState({ q: "", category_id: "", origin: "", is_published: "", is_featured: "", page: 1 });
   const [projectFilters, setProjectFilters] = useState({ q: "", is_published: "", is_featured: "", page: 1 });
   const [categoryFilters, setCategoryFilters] = useState({ q: "", is_published: "", page: 1 });
   const [form, setForm] = useState<FormState | null>(null);
@@ -750,14 +773,15 @@ export default function AdminPage() {
         };
         xhr.onerror = () => reject(new ApiError(0, "تعذّر الاتصال بالخادم أثناء الرفع."));
         xhr.onload = () => {
-          let body: { data?: Row; error?: { message?: string }; message?: string } | null = null;
-          try { body = JSON.parse(xhr.responseText) as typeof body; } catch { body = null; }
+          type UploadBody = { data?: Row; error?: { message?: string }; message?: string };
+          let body: UploadBody | null = null;
+          try { body = JSON.parse(xhr.responseText) as UploadBody; } catch { body = null; }
           if (xhr.status === 401 && userRef.current) expireSession();
           if (xhr.status < 200 || xhr.status >= 300) {
             reject(new ApiError(xhr.status, body?.error?.message ?? body?.message ?? `فشل الرفع (HTTP ${xhr.status}).`));
             return;
           }
-          const uploadData = isObj(body?.data) ? body.data : isObj(body) ? body : null;
+          const uploadData: Row | null = isObj(body?.data) ? body.data : isObj(body) ? (body as Row) : null;
           const url = uploadData ? str(uploadData.url) : "";
           if (!url) reject(new ApiError(xhr.status, "رفع الخادم الملف لكنه لم يُرجع رابطه."));
           else resolve(url);
@@ -814,7 +838,7 @@ export default function AdminPage() {
     async (entity: Entity, filters: Record<string, string | number>) => {
       setLists((prev) => ({ ...prev, [entity]: { ...prev[entity], loading: true, error: null } }));
       const params = new URLSearchParams({ page: String(filters.page ?? 1), per_page: String(PER_PAGE) });
-      for (const key of ["q", "category_id", "is_published", "is_featured"]) {
+      for (const key of ["q", "category_id", "origin", "is_published", "is_featured"]) {
         const v = filters[key];
         if (v !== undefined && v !== "") params.set(key, String(v));
       }
@@ -1164,12 +1188,20 @@ export default function AdminPage() {
             <textarea style={{ ...inputStyle, minHeight: 96, resize: "vertical" }} dir={field.ltr ? "ltr" : "rtl"} value={str(value)} onChange={(e) => setValue(e.target.value)} />
           ) : field.kind === "select" ? (
             <select style={S.input} value={str(value)} onChange={(e) => setValue(e.target.value)} required={field.required}>
-              <option value="">— اختر التصنيف —</option>
-              {categoryOptions.map((c) => (
-                <option key={rowId(c)} value={rowId(c)}>
-                  {rowName(c)}{str(c.name_en) && str(c.name_ar) ? ` (${str(c.name_en)})` : ""}{bool(c.is_published) ? "" : " — غير منشور"}
-                </option>
-              ))}
+              {field.options ? (
+                field.options.map(([v, text]) => (
+                  <option key={v} value={v}>{text}</option>
+                ))
+              ) : (
+                <>
+                  <option value="">— اختر التصنيف —</option>
+                  {categoryOptions.map((c) => (
+                    <option key={rowId(c)} value={rowId(c)}>
+                      {rowName(c)}{str(c.name_en) && str(c.name_ar) ? ` (${str(c.name_en)})` : ""}{bool(c.is_published) ? "" : " — غير منشور"}
+                    </option>
+                  ))}
+                </>
+              )}
             </select>
           ) : (
             <input
@@ -1246,7 +1278,7 @@ export default function AdminPage() {
   }
 
   function renderOverview() {
-    const cards: { label: string; value: number | null; tab: Tab }[] = [
+    const allCards: { label: string; value: number | null; tab: Tab }[] = [
       { label: "المنتجات", value: countOf(["products_total", "products", "total_products"]), tab: "products" },
       { label: "منتجات منشورة", value: countOf(["products_published", "published_products"]), tab: "products" },
       { label: "منتجات غير منشورة", value: countOf(["products_unpublished", "unpublished_products"]), tab: "products" },
@@ -1255,7 +1287,8 @@ export default function AdminPage() {
       { label: "مشاريع مميزة", value: countOf(["projects_featured", "featured_projects"]), tab: "projects" },
       { label: "التصنيفات", value: countOf(["categories_total", "categories", "total_categories"]), tab: "categories" },
       { label: "صور المنتجات والمشاريع", value: countOf(["images_total", "images", "total_images"]), tab: "products" },
-    ].filter((c) => c.value !== null || !overviewLoading);
+    ];
+    const cards = allCards.filter((c) => c.value !== null || !overviewLoading);
     const healthText =
       health ?? (overview ? str(overview.health) || str(overview.status) || str(overview.api_status) : "");
     const healthy = /^(ok|healthy|up|200)$/i.test(healthText.trim());
@@ -1432,6 +1465,7 @@ export default function AdminPage() {
         {searchInput(f.q, (q) => set({ q }), "ابحث بالاسم أو الكود…")}
         {filterSelect("التصنيف", f.category_id, (category_id) => set({ category_id }),
           [["", "كل التصنيفات"], ...categoryOptions.map((c): [string, string] => [String(rowId(c)), rowName(c)])])}
+        {filterSelect("المنشأ", f.origin, (origin) => set({ origin }), [["", "كل المناشئ"], ["italian", "إيطالي"], ["dutch", "هولندي"], ["turkish", "تركي"], ["chinese", "صيني"]])}
         {filterSelect("حالة النشر", f.is_published, (is_published) => set({ is_published }), publishedOptions)}
         {filterSelect("التميز", f.is_featured, (is_featured) => set({ is_featured }), featuredOptions)}
       </>,
@@ -1439,7 +1473,7 @@ export default function AdminPage() {
         <thead>
           <tr>
             <th style={S.th}>الصورة</th><th style={S.th}>الاسم</th><th style={S.th}>التصنيف</th>
-            <th style={S.th}>الكود</th><th style={S.th}>النشر</th><th style={S.th}>مميز</th>
+            <th style={S.th}>الكود</th><th style={S.th}>المنشأ</th><th style={S.th}>النشر</th><th style={S.th}>مميز</th>
             <th style={S.th}>الصور</th><th style={S.th}>الترتيب</th><th style={S.th}>إجراءات</th>
           </tr>
         </thead>
@@ -1454,6 +1488,13 @@ export default function AdminPage() {
               </td>
               <td style={S.td}>{str(row.category_name_ar) || str(row.category_name_en) || (isObj(row.category) ? str(row.category.name_ar) || str(row.category.name_en) : "") || "—"}</td>
               <td style={{ ...S.td, ...S.ltr }}>{str(row.code) || "—"}</td>
+              <td style={S.td}>
+                {str(row.origin) ? (
+                  <Badge tone="gold">{str(row.origin_ar) || ORIGIN_LABEL_AR[str(row.origin)] || str(row.origin)}</Badge>
+                ) : (
+                  <Badge tone="gray">غير معروف</Badge>
+                )}
+              </td>
               <td style={S.td}><PublishedBadge value={row.is_published} /></td>
               <td style={S.td}>{bool(row.is_featured) ? <Badge tone="gold">مميز</Badge> : <span style={{ color: MUTED }}>—</span>}</td>
               <td style={S.td}>{fmtNum(row.image_count)}</td>

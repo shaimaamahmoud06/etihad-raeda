@@ -126,6 +126,8 @@ export function ProductDialog({ locale, card, category, pageUrl, cache, onClose 
     }
   };
 
+  // Detail wins when loaded (an explicit null = cleared); before that, the card's origin.
+  const origin = product ? product.origin : (card?.origin ?? null);
   const description = product?.description[locale] ?? product?.description.en ?? null;
   const descriptionIsEnglish = !product?.description[locale] && !!product?.description.en;
 
@@ -230,6 +232,12 @@ export function ProductDialog({ locale, card, category, pageUrl, cache, onClose 
                 <dt>{p.category[locale]}</dt>
                 <dd>{category?.name[locale]}</dd>
               </div>
+              {origin && (
+                <div>
+                  <dt>{p.origin[locale]}</dt>
+                  <dd>{p.origins[origin][locale]}</dd>
+                </div>
+              )}
             </dl>
 
             {current?.status === "loading" && (

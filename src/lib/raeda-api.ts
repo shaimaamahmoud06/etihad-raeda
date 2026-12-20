@@ -1,4 +1,5 @@
 import fallbackJson from "@/content/products/fallback-catalogue.json";
+import type { ProductOrigin } from "@/lib/products/types";
 
 /* Server only: the one place that talks to the Etihad Raeda catalogue API
    (Libyan Spider, api.raeda.ly). Pages/components never fetch it directly;
@@ -30,6 +31,10 @@ export type ApiProduct = {
   name_en: string;
   name_ar: string | null;
   code: string | null;
+  /** Confirmed origin only; absent pre-migration / in the fallback snapshot, null = unknown. */
+  origin?: ProductOrigin | null;
+  origin_en?: string | null;
+  origin_ar?: string | null;
   is_available?: boolean;
   is_featured: boolean;
   sort_order?: number;
