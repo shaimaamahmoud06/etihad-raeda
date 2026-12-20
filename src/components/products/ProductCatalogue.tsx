@@ -10,9 +10,11 @@ import { AskOnWhatsApp } from "./AskOnWhatsApp";
 import { CategoryCards } from "./CategoryCards";
 import { ProductDialog } from "./ProductDialog";
 
-/* /products: category cards (each with a cover) + category filter + search + "show more" over the card list the server sends.
-   Filters and search work together; changing either starts again from the first 24.
-   Category and search live in the address (?category=…&q=…), an open item in ?item=…,
+/* /products: category cards (each with a cover) + category filter + origin filter + search + "show more" over the card list the server sends.
+   Filters and search work together; changing any starts again from the first 24. Each chip's number
+   counts what that chip would show with the other choices kept. Origin values come from the
+   catalogue API (confirmed only; unknown products show under "All" only).
+   Category, origin and search live in the address (?category=…&origin=…&q=…), an open item in ?item=…,
    so a link can be shared. The full item (gallery, description) is fetched when it is opened. */
 
 type Props = {
@@ -26,8 +28,9 @@ type Props = {
 /** Lower case, no spaces or punctuation: "B365 9945" matches "b3659945" and "365 99". */
 const squash = (s: string) => s.toLowerCase().replace(/[\s\-_./\\()]+/g, "");
 
-/** Every origin the API can return; chips render only for origins present in the data. */
-const ORIGIN_SLUGS: ProductOrigin[] = ["italian", "dutch", "turkish", "chinese"];
+/** Every origin the API can return, in the client's order (20 Dec). All four chips always show,
+    even at zero, so the filter reads the same before and after origins are confirmed. */
+const ORIGIN_SLUGS: ProductOrigin[] = ["dutch", "italian", "turkish", "chinese"];
 
 export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) {
   const [category, setCategory] = useState("all");
@@ -86,24 +89,25 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
         : items,
     [items, q],
   );
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const i of searched) m.set(i.categorySlug, (m.get(i.categorySlug) ?? 0) + 1);
-    return m;
-  }, [searched]);
-  const categoryFiltered = useMemo(
+  const inOrigin = useMemo(() => (origin === "all" ? searched : searched.filter((i) => i.origin === origin)), [searched, origin]);
+  const inCategory = useMemo(
     () => (category === "all" ? searched : searched.filter((i) => i.categorySlug === category)),
     [searched, category],
   );
+  /** Category chips count within the chosen origin; origin chips within the chosen category. */
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const i of inOrigin) m.set(i.categorySlug, (m.get(i.categorySlug) ?? 0) + 1);
+    return m;
+  }, [inOrigin]);
   const originCounts = useMemo(() => {
     const m = new Map<ProductOrigin, number>();
-    for (const i of categoryFiltered) if (i.origin) m.set(i.origin, (m.get(i.origin) ?? 0) + 1);
+    for (const i of inCategory) if (i.origin) m.set(i.origin, (m.get(i.origin) ?? 0) + 1);
     return m;
-  }, [categoryFiltered]);
-  const presentOrigins = ORIGIN_SLUGS.filter((o) => (originCounts.get(o) ?? 0) > 0);
+  }, [inCategory]);
   const filtered = useMemo(
-    () => (origin === "all" ? categoryFiltered : categoryFiltered.filter((i) => i.origin === origin)),
-    [categoryFiltered, origin],
+    () => (origin === "all" ? inCategory : inCategory.filter((i) => i.origin === origin)),
+    [inCategory, origin],
   );
   const shown = filtered.slice(0, visible);
   const remaining = filtered.length - shown.length;
@@ -181,7 +185,7 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
             onClick={() => chooseCategory("all")}
           >
             <span>{p.all[locale]}</span>
-            <span className="pp-chip-n">{formatNumber(searched.length, locale)}</span>
+            <span className="pp-chip-n">{formatNumber(inOrigin.length, locale)}</span>
           </button>
           {categories.map((c) => (
             <button
@@ -197,31 +201,21 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
           ))}
         </div>
 
-        {presentOrigins.length > 0 && (
-          <div className="pp-filters" role="group" aria-label={p.originFilter[locale]}>
-            <button
-              type="button"
-              className="pp-chip"
-              aria-pressed={origin === "all"}
-              onClick={() => chooseOrigin("all")}
-            >
-              <span>{p.allOrigins[locale]}</span>
-              <span className="pp-chip-n">{formatNumber(categoryFiltered.length, locale)}</span>
+        <div className="pp-filters pp-origins" role="group" aria-labelledby="pp-origin-label">
+          <span id="pp-origin-label" className="pp-filter-label">
+            {p.originFilter[locale]}
+          </span>
+          <button type="button" className="pp-chip" aria-pressed={origin === "all"} onClick={() => chooseOrigin("all")}>
+            <span>{p.all[locale]}</span>
+            <span className="pp-chip-n">{formatNumber(inCategory.length, locale)}</span>
+          </button>
+          {ORIGIN_SLUGS.map((o) => (
+            <button key={o} type="button" className="pp-chip" aria-pressed={origin === o} onClick={() => chooseOrigin(o)}>
+              <span>{p.origins[o][locale]}</span>
+              <span className="pp-chip-n">{formatNumber(originCounts.get(o) ?? 0, locale)}</span>
             </button>
-            {presentOrigins.map((o) => (
-              <button
-                key={o}
-                type="button"
-                className="pp-chip"
-                aria-pressed={origin === o}
-                onClick={() => chooseOrigin(o)}
-              >
-                <span>{p.origins[o][locale]}</span>
-                <span className="pp-chip-n">{formatNumber(originCounts.get(o) ?? 0, locale)}</span>
-              </button>
-            ))}
-          </div>
-        )}
+          ))}
+        </div>
       </div>
 
       <p className="pp-count" aria-live="polite">
@@ -259,11 +253,6 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
                   </span>
                   <span className="pp-card-cat">{cat?.name[locale]}</span>
                   <span className="pp-name ltr">{item.name}</span>
-                  {item.origin && (
-                    <span className="pp-code">
-                      {p.origin[locale]}: {p.origins[item.origin][locale]}
-                    </span>
-                  )}
                   {item.code && (
                     <span className="pp-code">
                       <span className="sr-only">{p.code[locale]}: </span>
