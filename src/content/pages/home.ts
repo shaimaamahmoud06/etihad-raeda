@@ -39,7 +39,7 @@ export type ChapterName = (typeof allChapters)[number];
    Three Generations was taken off the page on 12 Dec (client decision), and Products & collections
    («لمكتبك») on 13 Dec; their words and layouts are kept below. To bring it back, put its line back in. */
 export const chapterOrder: readonly ChapterName[] = [
-  "opening", //       1. Screen 1: the showroom at night (looping film), headline, two buttons.
+  "opening", //       1. Screen 1: the showroom at night (looping film), two quiet buttons, no headline.
   "statement", //     1b. Who we are: one sentence and three pillars, on the brand blue.
   "clients", //       2. Two rows of client logos, gliding.
   "projectsBanner", // 2b. A full-width photo with «المشاريع» set huge in its empty lower-left floor.
@@ -54,25 +54,26 @@ export const chapterOrder: readonly ChapterName[] = [
 
 /* ── 1. Opening (screen 1) ─────────────────────────────────────────────────
    Plain-English brief: docs/HOMEPAGE.md → "1. Opening".
-   The film: a 3-second night loop of the showroom. Files in public/opening/. Since 13 Dec every
-   screen uses the 16:9 one: the 9:16 phone film fills its width with the building, so it can't
-   show sky on both sides. The phone files are kept in case a wider phone render arrives. The poster is the film's first frame, shown
-   instantly while the film loads (and instead of it with reduced motion or Save-Data). */
+   The film (20 Dec 2026): the new showroom building at night with slow clouds, an 8.8-second loop
+   (24 fps, 1920×1080, 1.4 MB, no sound). Files in public/opening/sky-desktop.{mp4,jpg}; the poster
+   is the film's first frame. Every screen uses this 16:9 file.
+   20 Dec: no visible headline any more (client: uncluttered, transparent, classy). The page's h1
+   is read by screen readers only. The two actions sit small and glassy in the bottom corner. */
 export const opening = {
   tone: "ink-deep" as Tone,
   film: {
-    desktop: { video: "/opening/night-desktop.mp4", poster: "/opening/night-desktop.jpg" },
-    /** Not shown since 13 Dec (see above). */
-    phone: { video: "/opening/night-phone.mp4", poster: "/opening/night-phone.jpg" },
+    desktop: { video: "/opening/sky-desktop.mp4", poster: "/opening/sky-desktop.jpg" },
   },
   /** Read by screen readers; the film itself is decoration. */
   filmLabel: {
-    ar: "واجهة صالة عرض الاتحاد الرائدة ليلاً، بنوافذ مضاءة تُظهر الأثاث في الداخل.",
-    en: "The Etihad Raeda showroom at night, its lit windows showing the furniture inside.",
+    ar: "واجهة صالة عرض الاتحاد الرائدة ليلاً، بنوافذ مضاءة تُظهر الأثاث في الداخل، والغيوم تمرّ فوقها.",
+    en: "The Etihad Raeda showroom at night, its lit windows showing the furniture inside, clouds drifting over it.",
   } as L,
-  /** The client's headline (Nov 29). */
+  /** The client's headline (Nov 29). Since 20 Dec shown on tall screens (phones, portrait
+      tablets) only, above the two actions; wide screens show the wordmark alone. */
   headline: { ar: "نُجهّز المكان… لتبدأ الأفكار العظيمة.", en: "We prepare the space. Great ideas take it from there." } as L,
-  /* Nothing else on screen 1 but the headline and the two buttons (9 Dec): no small line, no sub-headline. */
+  /** The page's h1, for screen readers and search only (not shown since 20 Dec). */
+  srTitle: { ar: "الاتحاد الرائدة للأثاث المكتبي، منذ 1964", en: "Etihad Raeda Office Furniture, since 1964" } as L,
   primary: { label: { ar: "ابدأ مشروعك", en: "Start your project" } as L, href: "/start-a-project" },
   secondary: { label: { ar: "تصفح المنتجات", en: "Browse products" } as L, href: "/products" },
   verify:

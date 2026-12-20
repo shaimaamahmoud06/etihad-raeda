@@ -10,10 +10,13 @@ import { Monogram } from "@/components/ui/Monogram";
 /* The header (§6.4). Exactly 5 menu items (Nov 29), listed in src/content/global.ts → menu, and
    all 5 are always on show (9 Dec): one row from 768 px, two rows below it (logo and language
    switch on top, the 5 names spread across the second row). There is no menu button.
-   On the homepage the names arrive once, about 1.5 s after the hero's words (pure CSS,
+   On the homepage the logo is held back for the first ~3.5 s (opening.css → .logo-delay, 20 Dec) and
+   the names arrive once, about 1.5 s after the hero's words (pure CSS,
    globals.css → .nav-delay), so they still appear without JavaScript and at once with reduced motion.
    Transparent only on the homepage, at the very top, while the first chapter is dark. Solid after
-   24 px and on every other page. Tucks away when scrolling down past 240 px; returns on scroll up or focus. */
+   24 px and on every other page. Over the hero its own "Start your project" button is invisible (20 Dec),
+   because the hero already shows it; it fades in once the header turns solid. Its space is kept,
+   so the menu never shifts. Tucks away when scrolling down past 240 px; returns on scroll up or focus. */
 
 type Props = { locale: Locale; firstChapterDark: boolean };
 
@@ -81,7 +84,7 @@ export function Header({ locale, firstChapterDark }: Props) {
       } ${tucked ? "-translate-y-[101%]" : "translate-y-0"}`}
     >
       <div className="shell flex h-[var(--header-h)] flex-wrap content-center items-center gap-x-6 gap-y-2.5 md:flex-nowrap">
-        <Link href="/" aria-label={brand.homeLabel[locale]} className="flex shrink-0 items-center gap-3">
+        <Link href="/" aria-label={brand.homeLabel[locale]} className={`flex shrink-0 items-center gap-3 ${delayNav ? "logo-delay" : ""}`}>
           <span className="block size-9 lg:size-10">
             <Monogram size="100%" strokeWidth={3} />
           </span>
@@ -124,7 +127,10 @@ export function Header({ locale, firstChapterDark }: Props) {
             {labels.switchShort[locale]}
           </Link>
           {headerButton && (
-            <Link href="/start-a-project" className="btn btn-on-dark hidden min-h-[44px] whitespace-nowrap px-5 xl:inline-flex">
+            <Link
+              href="/start-a-project"
+              className={`btn btn-on-dark hidden min-h-[44px] whitespace-nowrap px-5 transition-[opacity,visibility] duration-700 ease-long xl:inline-flex ${transparent ? "invisible opacity-0" : "visible opacity-100"}`}
+            >
               {labels.startProject[locale]}
             </Link>
           )}

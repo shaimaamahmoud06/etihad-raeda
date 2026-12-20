@@ -34,7 +34,7 @@ export function Statement({ locale }: ChapterProps) {
           the hero's picture, framed exactly like the hero and flipped, so its first row matches the
           hero's last row; it blurs and fades out downward (statement.css → .st-reflect). */}
       <div aria-hidden="true" className="st-reflect">
-        <div className="opening st-reflect-frame h-svh min-h-[36rem]">
+        <div className="opening st-reflect-frame">
           <img src={opening.film.desktop.poster} alt="" loading="lazy" decoding="async" className="opening-media" />
           <div className="opening-run opening-run-sky" />
           <div className="opening-run opening-run-ground" />

@@ -852,7 +852,52 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 70%;
+    object-position: 50% var(--pic-top);
+  }
+  /* The hero's height and its size container are in components/chapters/opening/opening.css. */
+  /* Where the film's picture sits (object-fit: cover), shared by the film, its poster and the
+     wordmark layer so they can never drift apart. Width and height: the picture covers the box.
+     Top: normally 60% of the overflow down; but never so low that the top of the wordmark
+     (18% down the picture) goes under the header, and never past the picture's own edges.
+     These resolve on the children, whose container is .opening. */
+  .opening {
+    --pic-w: max(100cqw, 100cqh * 16 / 9);
+    --pic-h: max(100cqw * 9 / 16, 100cqh);
+    --pic-top: clamp(
+      100cqh - var(--pic-h),
+      max((100cqh - var(--pic-h)) * 0.6, var(--header-h) + 1.25rem - var(--pic-h) * 0.18),
+      0px
+    );
+  }
+  /* The wordmark layer: exactly the picture's box. */
+  .opening-mark {
+    position: absolute;
+    pointer-events: none;
+    width: var(--pic-w);
+    height: var(--pic-h);
+    left: calc((100cqw - var(--pic-w)) / 2);
+    top: var(--pic-top);
+  }
+  .opening-mark-glyphs {
+    fill: #fffae3;
+    transform-box: view-box;
+    transform-origin: 960px 292px;
+  }
+  /* Narrower than 3:2, cover crops the picture's sides and the name (75% of the picture's width)
+     would run off the screen. It is shrunk about the middle of the roofline (960, 292), so its
+     bottom stays tucked behind the roof, to keep it within ~90% of the width. The sky outline is
+     not scaled. Phones (portrait): opening.css. */
+  @container (orientation: landscape) and (max-aspect-ratio: 3/2) {
+    .opening-mark-glyphs { transform: scale(0.94); }
+  }
+  @container (orientation: landscape) and (max-aspect-ratio: 7/5) {
+    .opening-mark-glyphs { transform: scale(0.87); }
+  }
+  @container (orientation: landscape) and (max-aspect-ratio: 13/10) {
+    .opening-mark-glyphs { transform: scale(0.8); }
+  }
+  @container (orientation: landscape) and (max-aspect-ratio: 6/5) {
+    .opening-mark-glyphs { transform: scale(0.67); }
   }
   .opening-run {
     display: none;
@@ -865,74 +910,66 @@
   .opening-video.is-playing {
     opacity: 1;
   }
-  /* The sky zone (9 Dec). The 16:9 picture has the roofline 63% of the way down. On wide screens,
-     with object-fit: cover and the 70% crop above, the roofline lands at
-       min(63% of the height, 70% of the height − 7% of the picture's scaled height),
-     the second case being a screen wider than the picture, where the top is cropped off.
-     The zone runs from under the header to 1.25rem above that line (rounded up to 62% / 8% for
-     safety). The hero is the size container (cqh/cqw = its height/width), so this holds at any
-     screen size, and the type inside shrinks with the zone's own height (it is a container too). */
-  .opening {
-    container-type: size;
+  /* 20 Dec: no headline. Light veils only (the sky is already dark), and the two actions small
+     in the bottom corner, over the dark road and trees beside the building, never over it. */
+  .opening-veil-top {
+    height: 18%;
+    background: linear-gradient(to bottom, rgb(5 6 9 / 0.32), transparent);
   }
-  .opening-sky {
-    --roof: min(62cqh, 70cqh - 4.5cqw); /* 16:9 picture: 8% ÷ (16/9) */
-    top: var(--header-h);
-    bottom: calc(100cqh - var(--roof) + 1.25rem);
-    container-type: size;
+  .opening-veil-bottom {
+    height: 22%;
+    background: linear-gradient(to top, rgb(5 6 9 / 0.45), transparent);
   }
-  /* Tall screens: the picture is not cropped (see above), so the roofline is at
-     100% − frame-b (0 since 13 Dec) − 37% of the picture's height; 38% is used for safety. */
-  @media (orientation: portrait) {
-    .opening-sky {
-      --roof: calc(100cqh - var(--frame-b) - var(--frame-h) * 0.38);
-    }
-  }
-  /* Type: the usual size, unless the zone is too short for it. Room is left for the buttons
-     (a row from 640 px, a stack below) and their margin; the divisor is the headline's height in
-     ems (lines × line-height, plus a little). */
-  .opening-title {
-    font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 9.5rem) / 3.6);
-    line-height: 1.14;
-  }
-  :root[lang="ar"] .opening-title {
-    font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 9.5rem) / 3.1);
-    line-height: 1.4;
+  .opening-actions-wrap {
+    bottom: clamp(1.5rem, 4.5cqh, 3rem);
   }
   .opening-actions {
-    margin-top: min(2.25rem, 6cqh);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
   }
-  /* Phones (stacked buttons): both buttons at 75% of their usual size (9 Dec, quieter and more
-     air): width, height, padding, type and arrow. From 640 px they are a row at full size. */
-  @media (max-width: 639.98px) {
+  .opening-link {
+    color: rgb(240 236 228 / 0.82);
+    font-size: 0.8rem;
+  }
+  .opening-link:hover {
+    color: var(--c-stone);
+  }
+  /* Glass button: see-through, a hairline edge, the film softly blurred behind it. */
+  .btn-glass {
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    gap: 0.6rem;
+    color: var(--c-stone);
+    background: rgb(240 236 228 / 0.06);
+    border-color: rgb(240 236 228 / 0.28);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    backdrop-filter: blur(14px) saturate(1.15);
+    transition: background-color 0.5s var(--ease-long), border-color 0.5s var(--ease-long);
+  }
+  .btn-glass:hover {
+    background: rgb(240 236 228 / 0.14);
+    border-color: rgb(240 236 228 / 0.55);
+  }
+  .btn-glass svg {
+    width: 1.1rem;
+    height: auto;
+  }
+  :root[lang="ar"] .btn-glass {
+    font-size: 0.92rem;
+  }
+  :root[lang="ar"] .opening-link {
+    font-size: 0.92rem;
+  }
+  /* Tall screens: the actions sit centred in the plain night above the roofline (opening.css
+     sets the frame size); the cue keeps the bottom. */
+  @media (orientation: portrait) {
+    .opening-actions-wrap {
+      bottom: calc(var(--frame-b) + var(--frame-h) * 0.84 + 1.75rem);
+    }
     .opening-actions {
-      gap: 0.75rem;
-    }
-    .opening-actions .btn {
-      width: 75%;
-      min-height: calc(3.25rem * 0.75);
-      padding-inline: calc(1.75rem * 0.75);
-      gap: calc(0.75rem * 0.75);
-      /* Type is not scaled down with the box: kept readable (Brand Book 2026, 12 Dec). */
-      font-size: 0.7rem;
-    }
-    :root[lang="ar"] .opening-actions .btn {
-      font-size: 0.9rem;
-    }
-    .opening-actions .btn svg {
-      width: calc(1.375rem * 0.75);
-      height: auto;
-    }
-    .opening-actions .link-line {
-      font-size: 0.875em;
-    }
-  }
-  @media (min-width: 640px) {
-    .opening-title {
-      font-size: min(clamp(2.1rem, 4.6vw, 4.6rem), (100cqh - 6rem) / 3.6);
-    }
-    :root[lang="ar"] .opening-title {
-      font-size: min(clamp(1.9rem, 3.9vw, 3.9rem), (100cqh - 6rem) / 3.1);
+      flex-direction: column;
+      gap: 1rem;
     }
   }
   .opening-cue::after {

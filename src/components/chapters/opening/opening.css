@@ -2,18 +2,86 @@
    server sometimes stops picking up globals.css edits. The rest of the hero's styles are in
    globals.css → "Opening". */
 @layer components {
-  /* Tall screens (13 Dec): the whole building with sky on both sides. The 16:9 picture is set at
-     143% of the screen width, which makes the building (19–81% of the picture) 88% of the width,
+  /* 20 Dec: one height for the hero (and its reflection in Statement), and the hero is the size
+     container, so cqw/cqh (globals.css → "Opening": --pic-w/-h/-top, the wordmark scaling) are
+     always its real box. Here, not in globals.css, because the dev server sometimes keeps serving
+     an old globals.css. */
+  .opening {
+    height: max(100svh, 36rem);
+    container-type: size;
+  }
+
+  /* The client's headline: tall screens only (20 Dec). Wide screens show the wordmark alone. */
+  .opening-headline {
+    display: none;
+  }
+  @media (orientation: portrait) {
+    .opening-headline {
+      display: block;
+      max-width: 16ch;
+      margin-inline: auto;
+      margin-bottom: 1.75rem;
+      text-align: center;
+      font-size: clamp(1.75rem, 7.4vw, 2.6rem);
+      line-height: 1.16;
+      text-shadow: 0 2px 30px rgb(5 6 9 / 0.55);
+    }
+    :root[lang="ar"] .opening-headline {
+      max-width: 13ch;
+      font-size: clamp(1.6rem, 6.8vw, 2.4rem);
+      line-height: 1.45;
+    }
+    /* Short phones (e.g. 320×568): smaller, so it clears the header. */
+    @media (max-height: 680px) {
+      .opening-headline {
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+      }
+      :root[lang="ar"] .opening-headline {
+        font-size: 1.4rem;
+      }
+    }
+  }
+
+  /* Header logo on the homepage (20 Dec): held back for the first ~3.5 s, while the wordmark in
+     the sky introduces the name; it arrives as the intro curtains finish opening (2.35 s + 1.2 s),
+     just before the menu names. On a later homepage visit in the same session (no curtains) it
+     still waits 3.5 s from load. Reduced motion: shown at once (globals.css zeroes delays).
+     Applied by Header.tsx only on a visit that starts on the homepage. Kept here, not in
+     globals.css, because the dev server sometimes serves an old globals.css. */
+  .logo-delay {
+    animation: logo-in 1s var(--ease-long) both;
+    animation-delay: calc(var(--intro-hold) + var(--intro-open) + 0.05s);
+  }
+  .intro-seen .logo-delay {
+    animation-delay: 3.5s;
+  }
+  .force-reduce .logo-delay {
+    animation: none;
+  }
+  @keyframes logo-in {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+  /* Tall screens (13 Dec, re-tuned 20 Dec for the new film): the whole building with sky on both
+     sides. The 16:9 picture is set at 160% of the screen width, which makes the building (23–77%
+     of the picture, roofline 27% down) 86% of the width,
      and sits on the bottom edge (13 Dec: it was 12% up, over a band of plain dark ground that
      looked odd; now its road meets the edge and runs on as the reflection in the Statement
      section below). Above it, its sky (rgb 17 21 25 at the top edge) runs on into the same plain
      night. */
   @media (orientation: portrait) {
     .opening {
-      --frame-w: 143cqw;
-      --frame-h: calc(143cqw * 9 / 16);
+      --frame-w: 160cqw;
+      --frame-h: calc(160cqw * 9 / 16);
       --frame-b: 0px;
-      background: #111519;
+      background: #050f19;
     }
     .opening-media {
       inset: auto;
@@ -23,16 +91,30 @@
       height: var(--frame-h);
       transform: translateX(-50%);
     }
+    /* The wordmark layer follows the picture's box. The name is 120% of the screen wide at this
+       size, so it is shrunk to 72% (≈87% of the screen) about the middle of the roofline (960, 292 in the picture),
+       which keeps its bottom tucked behind the roof; the sky outline itself is not scaled. */
+    .opening-mark {
+      inset: auto;
+      left: 50%;
+      bottom: var(--frame-b);
+      width: var(--frame-w);
+      height: var(--frame-h);
+      transform: translateX(-50%);
+    }
+    .opening-mark-glyphs {
+      transform: scale(0.72);
+    }
     .opening-run {
       display: block;
       position: absolute;
       inset-inline: 0;
     }
-    /* Over the top 38% of the picture (all sky): solid night at its top edge, clear lower down. */
+    /* Over the top 25% of the picture (all sky): solid night at its top edge (rgb 5 15 25), clear lower down. */
     .opening-run-sky {
-      bottom: calc(var(--frame-b) + var(--frame-h) * 0.62);
-      height: calc(var(--frame-h) * 0.38);
-      background: linear-gradient(to bottom, #111519, rgb(17 21 25 / 0));
+      bottom: calc(var(--frame-b) + var(--frame-h) * 0.75);
+      height: calc(var(--frame-h) * 0.25);
+      background: linear-gradient(to bottom, #050f19, rgb(5 15 25 / 0));
     }
     /* No dark ground any more (13 Dec): the road reaches the bottom edge. */
     .opening-run-ground {

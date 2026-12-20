@@ -4,15 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PAGE_SIZE, productsPage as p } from "@/content/pages/products";
 import type { Locale } from "@/content/types";
 import { fill, formatNumber } from "@/lib/format";
-import type { Category, Product, ProductCard } from "@/lib/products/types";
+import type { Category, OriginKey, Product, ProductCard } from "@/lib/products/types";
 import { getLenis } from "@/motion/lenis-store";
 import { AskOnWhatsApp } from "./AskOnWhatsApp";
 import { CategoryCards } from "./CategoryCards";
 import { ProductDialog } from "./ProductDialog";
 
-/* /products: category cards (each with a cover) + category filter + search + "show more" over the card list the server sends.
-   Filters and search work together; changing either starts again from the first 24.
-   Category and search live in the address (?category=…&q=…), an open item in ?item=…,
+/* /products: category cards (each with a cover) + category filter + origin filter + search + "show more" over the card list the server sends.
+   Filters and search work together; changing any starts again from the first 24. Each chip's number
+   counts what that chip would show with the other choices kept.
+   Category, origin and search live in the address (?category=…&origin=…&q=…), an open item in ?item=…,
    so a link can be shared. The full item (gallery, description) is fetched when it is opened. */
 
 type Props = {
@@ -28,6 +29,7 @@ const squash = (s: string) => s.toLowerCase().replace(/[\s\-_./\\()]+/g, "");
 
 export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) {
   const [category, setCategory] = useState("all");
+  const [origin, setOrigin] = useState<OriginKey | "all">("all");
   const [query, setQuery] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -41,10 +43,12 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const c = params.get("category");
+    const o = params.get("origin");
     const q = params.get("q");
     const item = params.get("item");
     /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the address bar */
     if (c && catBySlug.has(c)) setCategory(c);
+    if (o && p.origins.some((x) => x.key === o)) setOrigin(o as OriginKey);
     if (q) setQuery(q);
     if (item && items.some((i) => i.slug === item)) setOpenSlug(item);
     setReady(true);
@@ -57,24 +61,36 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
     const url = new URL(window.location.href);
     const set = (k: string, v: string | null) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
     set("category", category === "all" ? null : category);
+    set("origin", origin === "all" ? null : origin);
     set("q", query.trim() || null);
     set("item", openSlug);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [ready, category, query, openSlug]);
+  }, [ready, category, origin, query, openSlug]);
 
   const q = squash(query.trim());
   const searched = useMemo(
     () => (q ? items.filter((i) => squash(i.name).includes(q) || (i.code ? squash(i.code).includes(q) : false)) : items),
     [items, q],
   );
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const i of searched) m.set(i.categorySlug, (m.get(i.categorySlug) ?? 0) + 1);
-    return m;
-  }, [searched]);
-  const filtered = useMemo(
+  const inOrigin = useMemo(() => (origin === "all" ? searched : searched.filter((i) => i.origin === origin)), [searched, origin]);
+  const inCategory = useMemo(
     () => (category === "all" ? searched : searched.filter((i) => i.categorySlug === category)),
     [searched, category],
+  );
+  /** Category chips count within the chosen origin; origin chips within the chosen category. */
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const i of inOrigin) m.set(i.categorySlug, (m.get(i.categorySlug) ?? 0) + 1);
+    return m;
+  }, [inOrigin]);
+  const originCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const i of inCategory) if (i.origin) m.set(i.origin, (m.get(i.origin) ?? 0) + 1);
+    return m;
+  }, [inCategory]);
+  const filtered = useMemo(
+    () => (origin === "all" ? inCategory : inCategory.filter((i) => i.origin === origin)),
+    [inCategory, origin],
   );
   const shown = filtered.slice(0, visible);
   const remaining = filtered.length - shown.length;
@@ -93,12 +109,17 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
     if (lenis) lenis.scrollTo(el, { offset });
     else el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
+  const chooseOrigin = (key: OriginKey | "all") => {
+    setOrigin(key);
+    setVisible(PAGE_SIZE);
+  };
   const changeQuery = (v: string) => {
     setQuery(v);
     setVisible(PAGE_SIZE);
   };
   const resetAll = () => {
     setCategory("all");
+    setOrigin("all");
     setQuery("");
     setVisible(PAGE_SIZE);
   };
@@ -147,7 +168,7 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
             onClick={() => chooseCategory("all")}
           >
             <span>{p.all[locale]}</span>
-            <span className="pp-chip-n">{formatNumber(searched.length, locale)}</span>
+            <span className="pp-chip-n">{formatNumber(inOrigin.length, locale)}</span>
           </button>
           {categories.map((c) => (
             <button
@@ -159,6 +180,29 @@ export function ProductCatalogue({ locale, categories, items, pageUrl }: Props) 
             >
               <span>{c.name[locale]}</span>
               <span className="pp-chip-n">{formatNumber(counts.get(c.slug) ?? 0, locale)}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Origin (20 Dec): which products are which is in content/products/origins.ts. */}
+        <div className="pp-filters pp-origins" role="group" aria-labelledby="pp-origin-label">
+          <span id="pp-origin-label" className="pp-filter-label">
+            {p.originLabel[locale]}
+          </span>
+          <button type="button" className="pp-chip" aria-pressed={origin === "all"} onClick={() => chooseOrigin("all")}>
+            <span>{p.all[locale]}</span>
+            <span className="pp-chip-n">{formatNumber(inCategory.length, locale)}</span>
+          </button>
+          {p.origins.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              className="pp-chip"
+              aria-pressed={origin === o.key}
+              onClick={() => chooseOrigin(o.key)}
+            >
+              <span>{o.label[locale]}</span>
+              <span className="pp-chip-n">{formatNumber(originCounts.get(o.key) ?? 0, locale)}</span>
             </button>
           ))}
         </div>

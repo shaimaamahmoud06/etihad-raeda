@@ -247,6 +247,19 @@
       padding-inline: 0;
     }
   }
+  /* The Origin row's label (20 Dec): a quiet word before its chips. */
+  .pp-filter-label {
+    flex: none;
+    align-self: center;
+    margin-inline-end: 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--pp-navy);
+    opacity: 0.65;
+  }
+  .pp-origins {
+    margin-top: -0.75rem;
+  }
   .pp-chip {
     flex: none;
     display: inline-flex;
