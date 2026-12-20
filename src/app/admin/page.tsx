@@ -373,9 +373,25 @@ type GalleryProps = {
   onDirtyChange: (dirty: boolean) => void;
 };
 
+type ImageDrafts = Record<number, { alt_ar: string; alt_en: string; sort_order: string }>;
+
+function draftsFor(images: ImageRow[]): ImageDrafts {
+  const next: ImageDrafts = {};
+  for (const img of images) next[img.id] = { alt_ar: img.alt_ar ?? "", alt_en: img.alt_en ?? "", sort_order: String(img.sort_order) };
+  return next;
+}
+
 function GalleryManager(props: GalleryProps) {
   const { images, notify, onDirtyChange } = props;
-  const [drafts, setDrafts] = useState<Record<number, { alt_ar: string; alt_en: string; sort_order: string }>>({});
+  const [drafts, setDrafts] = useState<ImageDrafts>(() => draftsFor(images));
+  // When a new image list arrives, start the drafts again from it. Done while rendering (React's
+  // "adjust state when a prop changes" pattern), not in an effect, so there is no extra render
+  // with stale drafts. The dirty flag below is recomputed from these drafts.
+  const [draftsSource, setDraftsSource] = useState(images);
+  if (images !== draftsSource) {
+    setDraftsSource(images);
+    setDrafts(draftsFor(images));
+  }
   const [busy, setBusy] = useState(false);
   const [newUrl, setNewUrl] = useState("");
   const [newAltAr, setNewAltAr] = useState("");
@@ -384,13 +400,6 @@ function GalleryManager(props: GalleryProps) {
   const [newOrder, setNewOrder] = useState("");
   const [uploadState, setUploadState] = useState<{ name: string; pct: number; index: number; total: number } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const next: Record<number, { alt_ar: string; alt_en: string; sort_order: string }> = {};
-    for (const img of images) next[img.id] = { alt_ar: img.alt_ar ?? "", alt_en: img.alt_en ?? "", sort_order: String(img.sort_order) };
-    setDrafts(next);
-    onDirtyChange(false);
-  }, [images, onDirtyChange]);
 
   const draftDirty = useCallback(
     (img: ImageRow): boolean => {
