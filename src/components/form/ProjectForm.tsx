@@ -12,9 +12,11 @@ import { Monogram } from "@/components/ui/Monogram";
 import { Arrow } from "@/components/ui/Arrow";
 
 /* The B2B form (§8): one question per screen, built entirely from content.
-   Flow: steps → send → "Book a call?" → booking calendar → booked. */
+   Flow: steps → send (server action → api.raeda.ly → sales@raeda.ly) → sent.
+   A honeypot field and the time spent on the form travel with the submission;
+   the API rejects filled honeypots and implausibly fast submissions. */
 
-type Phase = "form" | "sent" | "booking" | "booked";
+type Phase = "form" | "sent";
 
 const initialValues = (): Values => {
   const v: Values = {};
@@ -40,7 +42,13 @@ export function ProjectForm({ locale }: { locale: Locale }) {
     headingRef.current = el;
   }, []);
   const formRef = useRef<HTMLFormElement>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const startedAtRef = useRef(0);
   const moved = useRef(false);
+
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
 
   const step = steps[index];
   const last = index === steps.length - 1;
@@ -103,6 +111,8 @@ export function ProjectForm({ locale }: { locale: Locale }) {
     const fd = new FormData();
     for (const [k, v] of Object.entries(values)) fd.append(k, clean(v));
     fd.append("locale", locale);
+    fd.append("website", honeypotRef.current?.value ?? "");
+    fd.append("elapsed_ms", String(startedAtRef.current ? Date.now() - startedAtRef.current : 0));
     if (file) fd.append("attachment", file);
     try {
       const res = await submitProject(fd);
@@ -130,18 +140,7 @@ export function ProjectForm({ locale }: { locale: Locale }) {
 
   if (phase !== "form") {
     return (
-      <AfterSend
-        locale={locale}
-        phase={phase}
-        reference={reference}
-        values={values}
-        setHeading={setHeading}
-        onBook={() => setPhase("booking")}
-        onBooked={() => {
-          setPhase("booked");
-          track("call_booked", {});
-        }}
-      />
+      <AfterSend locale={locale} reference={reference} setHeading={setHeading} />
     );
   }
 
@@ -155,6 +154,13 @@ export function ProjectForm({ locale }: { locale: Locale }) {
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit}>
+      {/* Honeypot: hidden from people, filled by bots. Never label it as such visibly. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+        <label>
+          Website
+          <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
       <div>
         <p className="label text-[0.72rem] font-medium uppercase tracking-[0.2em] text-walnut [:root[lang=ar]_&]:text-[0.9rem]">
           {fill(messages.stepOf[locale], { n: formatNumber(index + 1, locale), total: formatNumber(steps.length, locale) })}
@@ -481,79 +487,25 @@ function Fields({
 
 function AfterSend({
   locale,
-  phase,
   reference,
-  values,
   setHeading,
-  onBook,
-  onBooked,
 }: {
   locale: Locale;
-  phase: Exclude<Phase, "form">;
   reference: string;
-  values: Values;
   setHeading: (el: HTMLElement | null) => void;
-  onBook: () => void;
-  onBooked: () => void;
 }) {
-  const contactFields = steps.flatMap((s) => s.parts.flatMap((p) => (p.kind === "fields" ? p.fields : [])));
-  const summary = contactFields.filter((f) => {
-    const v = (values[f.name] ?? "").trim();
-    return v && v !== (f.prefill ?? "").trim();
-  });
-
   return (
-    <div key={phase} className="step-in">
+    <div key="sent" className="step-in">
       <Monogram size={48} />
-      {phase === "sent" && (
-        <>
-          <h2 ref={setHeading} tabIndex={-1} className="display t-h1 mt-8 outline-none">
-            {messages.sent.title[locale]}
-          </h2>
-          <p className="label mt-5 text-[0.8rem] text-walnut">
-            {messages.sent.reference[locale].split("{reference}")[0]}
-            <span className="ltr">{reference}</span>
-            {messages.sent.reference[locale].split("{reference}")[1]}
-          </p>
-          <p className="t-lead mt-12">{messages.sent.prompt[locale]}</p>
-          <button type="button" onClick={onBook} className="btn btn-ink mt-6">
-            {messages.sent.book[locale]}
-            <Arrow />
-          </button>
-          <p className="mt-8 text-ink/70">{messages.sent.note[locale]}</p>
-        </>
-      )}
-      {phase === "booking" && (
-        <div className="mt-8 border border-dashed border-ink/30 bg-stone-deep/60 p-6 sm:p-10">
-          <span ref={setHeading} tabIndex={-1} className="pending-tag text-walnut outline-none">
-            {messages.booking.tag[locale]}
-          </span>
-          <p className="mt-4 text-ink/75">{messages.booking.note[locale]}</p>
-          {summary.length > 0 && (
-            <dl className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-              {summary.map((f) => (
-                <div key={f.name}>
-                  <dt className="text-[0.8rem] text-ink/60">{f.label[locale]}</dt>
-                  <dd className={f.ltr ? "ltr" : ""}>{values[f.name]}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className="mt-8 grid grid-cols-5 gap-2" aria-hidden="true">
-            {Array.from({ length: 10 }, (_, i) => (
-              <span key={i} className="h-9 bg-ink/8" />
-            ))}
-          </div>
-          <button type="button" onClick={onBooked} className="btn btn-line-ink mt-8">
-            {messages.booking.simulate[locale]}
-          </button>
-        </div>
-      )}
-      {phase === "booked" && (
-        <h2 ref={setHeading} tabIndex={-1} className="display t-h2 mt-8 max-w-[24ch] outline-none">
-          {messages.booked.title[locale]}
-        </h2>
-      )}
+      <h2 ref={setHeading} tabIndex={-1} className="display t-h1 mt-8 outline-none">
+        {messages.sent.title[locale]}
+      </h2>
+      <p className="label mt-5 text-[0.8rem] text-walnut">
+        {messages.sent.reference[locale].split("{reference}")[0]}
+        <span className="ltr">{reference}</span>
+        {messages.sent.reference[locale].split("{reference}")[1]}
+      </p>
+      <p className="mt-8 text-ink/70">{messages.sent.note[locale]}</p>
     </div>
   );
 }
