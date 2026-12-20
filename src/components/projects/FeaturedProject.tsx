@@ -53,11 +53,6 @@ export function FeaturedProject({
               />
             </div>
             <div className="fp-scrim" aria-hidden="true" />
-            {p.coverProvisional && (
-              <span className="fp-provisional label" aria-hidden="true">
-                {locale === "ar" ? "غلاف مؤقت · بانتظار الموافقة" : "Provisional cover · awaiting approval"}
-              </span>
-            )}
           </figure>
 
           <div className="fp-words">

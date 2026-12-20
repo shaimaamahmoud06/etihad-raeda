@@ -62,17 +62,6 @@
     pointer-events: none;
     background: linear-gradient(to top, rgb(8 22 39 / 0.82) 0%, rgb(8 22 39 / 0.35) 34%, transparent 58%);
   }
-  .fp-provisional {
-    position: absolute;
-    inset-block-start: 0.75rem;
-    inset-inline-end: 0.75rem;
-    z-index: 3;
-    padding: 0.35rem 0.6rem;
-    background: rgb(201 168 119 / 0.92);
-    color: var(--c-ink-deep);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-  }
   .fp-words {
     position: absolute;
     inset-inline: 1.25rem;

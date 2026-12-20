@@ -32,8 +32,6 @@ export type ProjectEntry = {
   cover: string;
   /** Which part of the cover stays in view when it is cropped (CSS object-position). */
   coverFocus?: string;
-  /** Set to true while the client has not approved the cover yet. */
-  coverProvisional?: boolean;
   /** Gallery order. 12–15 photos. */
   photos: string[];
   /** The client's photo folder (inside "Raeda Website Photos"). Only the photo script reads it. */
@@ -76,7 +74,6 @@ export const projectList: ProjectEntry[] = [
     featured: 3,
     cover: "DSC05528",
     coverFocus: "50% 70%",
-    coverProvisional: true,
     photos: [
       "DSC05528", "DSC05557", "DSC05532", "DSC05536", "DSC05533", "DSC05524", "DSC05513", "DSC05565",
       "DSC05511", "DSC05568", "DSC05572", "DSC05471", "DSC05467", "DSC05489", "DSC05577",
