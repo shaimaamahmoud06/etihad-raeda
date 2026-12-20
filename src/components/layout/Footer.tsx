@@ -49,7 +49,7 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="md:col-span-4 lg:col-span-3">
           <Heading>{footer.write[locale]}</Heading>
           <ul className="grid gap-1.5">
-            {[emails.sales, emails.info].map((e) => (
+            {[emails.sales].map((e) => (
               <li key={e}>
                 <a href={`mailto:${e}`} className="ltr transition-colors duration-700 hover:text-gold">
                   {e}

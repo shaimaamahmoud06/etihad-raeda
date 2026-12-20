@@ -42,17 +42,17 @@ export const menu: MenuItem[] = [
     set to false if the client wants nothing in the header but the 5 items and the language switch. */
 export const headerButton = true;
 
+/* 20 Dec 2026 (client): only these two numbers and one email anywhere on the site
+   (0922170288, 093-5556660, Sales@raeda.ly); 091 560 05 60, 021 722 96 41 and info@ removed. */
 export const phones = [
-  { number: "+218 93 555 66 60", tel: "+218935556660", whatsapp: true },
-  { number: "+218 91 560 05 60", tel: "+218915600560", whatsapp: false },
   { number: "+218 92 217 02 88", tel: "+218922170288", whatsapp: false },
-  { number: "+218 21 722 96 41", tel: "+218217229641", whatsapp: false },
+  { number: "+218 93 555 66 60", tel: "+218935556660", whatsapp: true },
 ];
 
-/** The sales phone shown on the form page (currently the second phone). */
-export const salesPhone = phones[1];
+/** The sales phone shown on the form page (the first phone). */
+export const salesPhone = phones[0];
 
-export const emails = { sales: "sales@raeda.ly", info: "info@raeda.ly" };
+export const emails = { sales: "sales@raeda.ly" };
 
 export const address = {
   text: {
