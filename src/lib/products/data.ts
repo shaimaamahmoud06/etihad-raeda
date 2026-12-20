@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import seed from "@/content/products/catalogue.json";
 import coverPicks from "@/content/products/category-covers.json";
+import { originFlags, productOrigins, type OriginKey } from "@/content/products/origins";
 import type { CatalogueRows, Category, CategoryCover, Product, ProductCard } from "./types";
 
 /* Server only (it reads the whole catalogue). The product data layer: the only place that knows where products come from.
@@ -51,6 +52,18 @@ async function loadRows(): Promise<{ rows: CatalogueRows; source: "supabase" | "
 const thumbOf = (p: CatalogueRows["products"][number]) =>
   p.legacy_id != null ? `/products/thumbs/${p.legacy_id}.webp` : p.main_image_url;
 
+/** Origin: listed in content/products/origins.ts (by legacy id or slug), else a flag in the name. */
+const listedOrigin = new Map<number | string, OriginKey>(
+  (Object.entries(productOrigins) as [OriginKey, (number | string)[]][]).flatMap(([key, ids]) => ids.map((id) => [id, key] as const)),
+);
+const FLAG = /\p{Regional_Indicator}{2}/gu;
+function originOf(p: CatalogueRows["products"][number]): OriginKey | null {
+  const listed = (p.legacy_id != null ? listedOrigin.get(p.legacy_id) : undefined) ?? listedOrigin.get(p.slug);
+  if (listed) return listed;
+  for (const flag of p.name_en.match(FLAG) ?? []) if (originFlags[flag]) return originFlags[flag];
+  return null;
+}
+
 type Catalogue = { categories: Category[]; products: Product[] };
 
 async function catalogue(): Promise<Catalogue> {
@@ -90,6 +103,7 @@ async function catalogue(): Promise<Catalogue> {
       imageUrl: p.main_image_url,
       alt,
       featured: p.is_featured,
+      origin: originOf(p),
       description: { en: p.description_en, ar: p.description_ar },
       images: [
         { url: p.main_image_url, alt },
@@ -133,6 +147,7 @@ export async function getProductCards(): Promise<ProductCard[]> {
     thumbUrl: p.thumbUrl,
     alt: p.alt,
     categorySlug: p.category.slug,
+    origin: p.origin,
   }));
 }
 
