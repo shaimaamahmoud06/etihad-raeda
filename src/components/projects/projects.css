@@ -112,11 +112,29 @@
       aspect-ratio: 16 / 9;
       max-height: calc(100svh - var(--header-h));
     }
-    .fp-scrim {
-      background: linear-gradient(to left, transparent 40%, rgb(8 22 39 / 0.62) 100%);
+    /* A soft pool of shade in the words' corner, over a wash on their side: dark enough for a
+       bright cover, with no visible edge. The variables place it (side flips in Arabic). */
+    .fp {
+      --scrim-x: 0%;
+      --scrim-y: 20%;
+      --scrim-h: 85%;
+      --scrim-to: to left;
     }
-    [dir="rtl"] .fp-scrim {
-      background: linear-gradient(to right, transparent 40%, rgb(8 22 39 / 0.62) 100%);
+    [dir="rtl"] .fp {
+      --scrim-x: 100%;
+      --scrim-to: to right;
+    }
+    .fp-scrim {
+      background:
+        radial-gradient(
+          ellipse 95% var(--scrim-h) at var(--scrim-x) var(--scrim-y),
+          rgb(8 22 39 / 0.7) 0%,
+          rgb(8 22 39 / 0.62) 35%,
+          rgb(8 22 39 / 0.42) 62%,
+          rgb(8 22 39 / 0.16) 84%,
+          transparent 100%
+        ),
+        linear-gradient(var(--scrim-to), transparent 40%, rgb(8 22 39 / 0.4) 100%);
     }
     /* The words share the photo's row and run over its start edge. */
     .fp-words {
@@ -126,12 +144,19 @@
       grid-column: 1 / 8;
       align-self: start;
       margin-block-start: clamp(2rem, 6vw, 5.5rem);
+      /* Each line hugs the start, so an Arabic name on /en stays under its kicker, inside the shade. */
+      align-items: flex-start;
       color: var(--c-stone);
+    }
+    /* Gold is too weak at this size over a bright cover. */
+    .fp-accent {
+      color: rgb(243 238 230 / 0.92);
+      text-shadow: 0 1px 14px rgb(8 22 39 / 0.55);
     }
     .fp-name {
       font-size: clamp(3rem, 7.4vw, 7.4rem);
-      line-height: 1.22;
-      text-shadow: 0 2px 40px rgb(8 22 39 / 0.45);
+      line-height: 1.4;
+      text-shadow: 0 2px 30px rgb(8 22 39 / 0.5);
     }
     :root[lang="en"] .fp-name:not([lang="ar"]) {
       font-family: var(--ff-display);
@@ -180,11 +205,14 @@
     .fp[data-variant="1"] .fp-accent {
       align-self: flex-end;
     }
-    .fp[data-variant="1"] .fp-scrim {
-      background: linear-gradient(to right, transparent 40%, rgb(8 22 39 / 0.62) 100%);
+    .fp[data-variant="1"] {
+      --scrim-x: 100%;
+      --scrim-y: 82%;
+      --scrim-to: to right;
     }
-    [dir="rtl"] .fp[data-variant="1"] .fp-scrim {
-      background: linear-gradient(to left, transparent 40%, rgb(8 22 39 / 0.62) 100%);
+    [dir="rtl"] .fp[data-variant="1"] {
+      --scrim-x: 0%;
+      --scrim-to: to left;
     }
     .fp[data-variant="1"] .fp-card {
       inset-inline-end: auto;
@@ -195,11 +223,10 @@
     .fp[data-variant="2"] .fp-photo {
       aspect-ratio: 21 / 9;
     }
-    .fp[data-variant="2"] .fp-scrim {
-      background: linear-gradient(to top, rgb(8 22 39 / 0.78) 0%, rgb(8 22 39 / 0.25) 38%, transparent 60%);
-    }
-    .fp[data-variant="2"] .fp-accent {
-      color: rgb(243 238 230 / 0.85);
+    .fp[data-variant="2"] {
+      --scrim-y: 85%;
+      --scrim-h: 65%;
+      --scrim-to: to bottom;
     }
     .fp[data-variant="2"] .fp-words {
       grid-column: 1 / 10;
@@ -209,40 +236,11 @@
     }
   }
 
-  /* Calmer form on /projects (light page): the name sits on a paper band where it meets the photo. */
-  .fp[data-mode="index"] .fp-name {
-    text-shadow: none;
-  }
+  /* Calmer form on /projects: the same words directly on the photo, a size smaller. Never a band,
+     pill or any background behind the names (client, 23 Dec 2026); the scrim keeps them readable. */
   @media (min-width: 768px) {
-    .fp[data-mode="index"] .fp-scrim {
-      display: none;
-    }
     .fp[data-mode="index"] .fp-name {
       font-size: clamp(2.6rem, 5.4vw, 5.25rem);
-    }
-    .fp[data-mode="index"] .fp-words {
-      color: var(--fg);
-    }
-    .fp[data-mode="index"][data-variant="2"] .fp-words {
-      color: var(--c-stone);
-    }
-    .fp[data-mode="index"] .fp-name,
-    .fp[data-mode="index"] .fp-accent {
-      background: var(--bg);
-      padding-inline: 0.35em;
-      margin-inline: -0.35em;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-    .fp[data-mode="index"][data-variant="2"] .fp-scrim {
-      display: block;
-    }
-    .fp[data-mode="index"][data-variant="2"] .fp-name,
-    .fp[data-mode="index"][data-variant="2"] .fp-accent {
-      background: none;
-    }
-    .fp[data-mode="index"][data-variant="2"] .fp-name {
-      text-shadow: 0 2px 30px rgb(8 22 39 / 0.4);
     }
   }
 
@@ -329,6 +327,7 @@
   }
   .gl-head .fp-accent {
     color: var(--accent);
+    text-shadow: none;
   }
   .gl-title {
     font-size: var(--fs-h1);
