@@ -1,5 +1,6 @@
 import { Link } from "@/i18n/navigation";
-import { nameIn, nameIsArabic, projects, type ProjectView } from "@/content/pages/projects";
+import { nameIn, nameIsArabic, projects } from "@/content/pages/projects";
+import { photoAlt, type ProjectView } from "@/lib/projects/types";
 import type { Locale } from "@/content/types";
 import { fill, twoDigit } from "@/lib/format";
 import { Arrow } from "@/components/ui/Arrow";
@@ -43,14 +44,9 @@ export function FeaturedProject({
         <div className="fp-stage">
           <figure className="fp-photo photo">
             <div className="photo-media" data-photo-media="">
-              <ProjectImage
-                slug={p.slug}
-                id={p.cover}
-                alt={name}
-                size="both"
-                sizes="100vw"
-                focus={p.coverFocus}
-              />
+              {p.photos[0] && (
+                <ProjectImage photo={p.photos[0]} alt={photoAlt(p, 0, locale, name)} size="both" sizes="100vw" focus={p.coverFocus} />
+              )}
             </div>
             <div className="fp-scrim" aria-hidden="true" />
           </figure>

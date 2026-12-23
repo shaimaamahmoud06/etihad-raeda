@@ -15,7 +15,10 @@ import { SplitWords } from "@/components/ui/SplitWords";
 /* /projects: an editorial index. The featured three first, as large compositions (each has an id,
    so the homepage can link to its place), then the rest in an offset two-column grid with an
    occasional full-width panorama. One column on phones. Every card opens its gallery.
-   Data: lib/projects/data.ts (API/fallback) merged onto src/content/pages/projects.ts photos. Brief: docs/HOMEPAGE.md → "The projects page". */
+   Data: lib/projects/data.ts (the API, read on every visit). Brief: docs/HOMEPAGE.md → "The projects page". */
+
+/** Reads the galleries on every visit, so a change in /admin shows on the next refresh. */
+export const instant = false;
 
 /** Which of the other projects get a full-width panorama card (by position in that list). */
 const PANORAMA_AT = new Set([2, 7]);

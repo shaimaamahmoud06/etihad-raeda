@@ -20,7 +20,9 @@
  *   images[]. Writes POST/PUT/PATCH/DELETE on the same paths.
  * - Gallery: POST /api/admin/{products,projects}/{id}/images
  *   {url,alt_ar,alt_en,is_cover,sort_order};
- *   PATCH/DELETE /api/admin/{product,project}-images/{id}.
+ *   PATCH/DELETE /api/admin/{product,project}-images/{id}. Projects use their
+ *   own editor (ProjectGallery.tsx): also PUT projects/{id}/images/order {ids}
+ *   and POST project-images/{id}/replace {url}.
  * - Upload: POST /api/admin/upload (multipart, field "file", max 16MB)
  *   -> {data:{url,path,mime,bytes}}, sent via XMLHttpRequest for progress.
  * - There are deliberately no price fields anywhere in this UI.
@@ -38,6 +40,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { ProjectGallery } from "./ProjectGallery";
 
 const API_BASE = (process.env.NEXT_PUBLIC_RAEDA_API_BASE_URL ?? "https://api.raeda.ly").replace(/\/+$/, "");
 const MAX_UPLOAD_BYTES = 16 * 1024 * 1024;
@@ -66,6 +69,7 @@ type Toast = { id: number; kind: "success" | "error" | "info"; text: string };
 type ImageRow = {
   id: number;
   url: string;
+  thumb_url: string | null;
   alt_ar: string | null;
   alt_en: string | null;
   is_cover: boolean;
@@ -94,9 +98,12 @@ type FormState = {
 
 class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The API's error code, e.g. "gallery_changed". */
+  code: string;
+  constructor(status: number, message: string, code = "") {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -119,12 +126,13 @@ const rowName = (r: Row): string => str(r.name_ar) || str(r.name_en) || str(r.sl
 
 function normalizeImage(raw: unknown, index: number): ImageRow | null {
   if (typeof raw === "string") {
-    return { id: 0, url: raw, alt_ar: null, alt_en: null, is_cover: index === 0, sort_order: index };
+    return { id: 0, url: raw, thumb_url: null, alt_ar: null, alt_en: null, is_cover: index === 0, sort_order: index };
   }
   if (!isObj(raw) || !str(raw.url)) return null;
   return {
     id: num(raw.id) ?? 0,
     url: str(raw.url),
+    thumb_url: str(raw.thumb_url) || null,
     alt_ar: raw.alt_ar == null ? null : str(raw.alt_ar),
     alt_en: raw.alt_en == null ? null : str(raw.alt_en),
     is_cover: bool(raw.is_cover),
@@ -188,7 +196,6 @@ const PROJECT_FIELDS: FieldDef[] = [
   { key: "sector_ar", label: "القطاع بالعربية", kind: "text" },
   { key: "sector_en", label: "القطاع بالإنجليزية", kind: "text", ltr: true },
   { key: "completed_year", label: "سنة الإنجاز", kind: "number", min: 1900, max: 2100, placeholder: "2024" },
-  { key: "cover_image_url", label: "رابط صورة الغلاف", kind: "url", ltr: true, hint: "يمكن تركه فارغاً واستخدام صورة الغلاف من المعرض بالأسفل." },
   { key: "featured_order", label: "ترتيب التميز (1–3 للثلاثة الرئيسية)", kind: "number", min: 1, hint: "اتركه فارغاً إن لم يكن ضمن المشاريع الثلاثة المميزة في الصفحة الرئيسية." },
   { key: "sort_order", label: "ترتيب العرض", kind: "number", hint: "الأصغر يظهر أولاً." },
   { key: "is_featured", label: "مشروع مميز", kind: "checkbox" },
@@ -361,7 +368,7 @@ function Pagination({ meta, page, onPage, disabled }: { meta: Meta; page: number
 /* ---------------------------------------------------------- gallery manager */
 
 type GalleryProps = {
-  entity: "products" | "projects";
+  entity: "products";
   ownerId: number;
   images: ImageRow[];
   addImage: (payload: Row) => Promise<void>;
@@ -715,12 +722,12 @@ export default function AdminPage() {
         throw new ApiError(0, "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.");
       }
       const body = (await res.json().catch(() => null)) as
-        | { data?: unknown; meta?: Meta; error?: { message?: string }; message?: string }
+        | { data?: unknown; meta?: Meta; error?: { message?: string; code?: string }; message?: string }
         | null;
       if (!res.ok) {
         const message = body?.error?.message ?? body?.message ?? `حدث خطأ من الخادم (HTTP ${res.status}).`;
         if (res.status === 401 && userRef.current && !opts.skipExpire) expireSession();
-        throw new ApiError(res.status, message);
+        throw new ApiError(res.status, message, body?.error?.code);
       }
       // Tolerate both the {data,meta} envelope and a bare payload.
       const metaRaw = isObj(body?.meta) ? body.meta : undefined;
@@ -1119,7 +1126,7 @@ export default function AdminPage() {
 
   /* --------------------------------------------------------- gallery wiring */
 
-  const galleryEntity = form && form.entity !== "categories" ? form.entity : null;
+  const galleryEntity = form?.entity === "products" ? form.entity : null;
 
   async function reloadFormImages() {
     if (!form || form.id === null || form.entity === "categories") return;
@@ -1139,12 +1146,10 @@ export default function AdminPage() {
             await api(`/api/admin/${galleryEntity}/${form.id}/images`, { method: "POST", body: JSON.stringify(payload) });
           },
           patchImage: async (imageId, payload) => {
-            const singular = galleryEntity === "products" ? "product" : "project";
-            await api(`/api/admin/${singular}-images/${imageId}`, { method: "PATCH", body: JSON.stringify(payload) });
+            await api(`/api/admin/product-images/${imageId}`, { method: "PATCH", body: JSON.stringify(payload) });
           },
           deleteImage: async (imageId) => {
-            const singular = galleryEntity === "products" ? "product" : "project";
-            await api(`/api/admin/${singular}-images/${imageId}`, { method: "DELETE" });
+            await api(`/api/admin/product-images/${imageId}`, { method: "DELETE" });
           },
           uploadFile,
           onChanged: reloadFormImages,
@@ -1178,7 +1183,7 @@ export default function AdminPage() {
     const value = form.values[field.key];
     const setValue = (v: string | boolean) =>
       setForm((prev) => (prev ? { ...prev, values: { ...prev.values, [field.key]: v } } : prev));
-    const wide = field.kind === "textarea" || field.key === "cover_image_url" || field.key === "image_url" || field.key === "seed_note";
+    const wide = field.kind === "textarea" || field.key === "image_url" || field.key === "seed_note";
     const inputStyle = field.ltr ? { ...S.input, ...S.ltr } : S.input;
 
     if (field.kind === "checkbox") {
@@ -1265,6 +1270,19 @@ export default function AdminPage() {
           <p style={{ ...S.card, marginTop: 20, color: MUTED }}>معرض الصور يظهر هنا بعد إنشاء {ENTITY_LABEL[form.entity].one} لأول مرة.</p>
         )}
         {galleryProps && <GalleryManager {...galleryProps} />}
+        {form.entity === "projects" && form.id !== null && (
+          <ProjectGallery
+            key={form.id}
+            projectId={form.id}
+            images={formImages}
+            managed={typeof originalRow?.gallery_managed === "boolean" ? originalRow.gallery_managed : undefined}
+            send={(method, path, body) => apiData(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })}
+            uploadFile={uploadFile}
+            reload={reloadFormImages}
+            notify={notify}
+            onDirtyChange={setGalleryDirty}
+          />
+        )}
       </div>
     );
   }

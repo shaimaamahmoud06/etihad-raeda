@@ -1,6 +1,5 @@
 import type { L, PendingText, Tone, Verify } from "../types";
 import type { PhotoName } from "../photos";
-import { featuredProjects, type ProjectView } from "./projects";
 
 /* ════════════════════════════════════════════════════════════════════════════
    THE HOMEPAGE: every section's words, photos, tone and simple settings.
@@ -187,8 +186,8 @@ export const projectsBanner = {
 
 /* ── 3. Selected projects ──────────────────────────────────────────────────
    Plain-English brief: docs/HOMEPAGE.md → "3. Selected projects".
-   The projects themselves live in src/content/pages/projects.ts. The homepage shows the ones
-   with featured: 1, 2, 3 there, in that order. All of them are on /projects. */
+   The projects themselves are managed in /admin. The homepage shows the ones featured 1, 2, 3
+   there, in that order. All of them are on /projects. */
 export const selectedWork = {
   /* White (12 Dec, client): was deep ink. The names still read: they sit over the photos with
      their own scrim. Pure white stands apart from the stone of the Planning section that follows. */
@@ -203,9 +202,6 @@ export const selectedWork = {
   allLink: { label: { ar: "جميع المشاريع", en: "See all projects" } as L, href: "/projects" },
   /** How many featured projects the homepage shows. */
   count: 3,
-  get items(): ProjectView[] {
-    return featuredProjects.slice(0, this.count);
-  },
 };
 
 /* ── 4. Planning & design (the drawing) ────────────────────────────────────
