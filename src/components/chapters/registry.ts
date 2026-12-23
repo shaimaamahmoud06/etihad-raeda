@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { ChapterName } from "@/content/pages/home";
 import type { Locale } from "@/content/types";
-import type { ProjectView } from "@/content/pages/projects";
+import type { ProjectView } from "@/lib/projects/types";
 import { Opening } from "./opening/Opening";
 import { Statement } from "./statement/Statement";
 import { Clients } from "./clients/Clients";

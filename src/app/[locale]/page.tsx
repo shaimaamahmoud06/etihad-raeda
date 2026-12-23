@@ -13,6 +13,9 @@ import { ChapterShell } from "@/components/chapters/ChapterShell";
 import { registry } from "@/components/chapters/registry";
 import { getFeaturedProjects } from "@/lib/projects/data";
 
+/** Reads the featured projects on every visit, so a change in /admin shows on the next refresh. */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};

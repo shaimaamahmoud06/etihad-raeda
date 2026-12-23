@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { photoSrc } from "@/content/pages/projects";
 import type { Locale } from "@/content/types";
 import { fill } from "@/lib/format";
+import { photoAlt, type ProjectPhoto } from "@/lib/projects/types";
 import { getLenis } from "@/motion/lenis-store";
 import { ProjectImage } from "./ProjectImage";
 
@@ -12,13 +12,13 @@ import { ProjectImage } from "./ProjectImage";
    previous/next, keyboard (arrows, Escape), swipe, close. */
 
 type Words = { close: string; prev: string; next: string; position: string; open: string };
-type Row = { kind: "pair" | "pano" | "portraits" | "offset"; ids: string[] };
+type Row = { kind: "pair" | "pano" | "portraits" | "offset"; ids: number[] };
 
 /** The repeating rhythm, consumed in order. A short tail falls back to a pano or a pair. */
 const rhythm: Row["kind"][] = ["pair", "pano", "portraits", "offset"];
 const size: Record<Row["kind"], number> = { pair: 2, pano: 1, portraits: 3, offset: 2 };
 
-function layout(ids: string[]): Row[] {
+function layout(ids: number[]): Row[] {
   const rows: Row[] = [];
   let i = 0;
   let r = 0;
@@ -34,15 +34,13 @@ function layout(ids: string[]): Row[] {
 }
 
 export function Gallery({
-  slug,
   photos,
   name,
   focus,
   locale,
   words,
 }: {
-  slug: string;
-  photos: string[];
+  photos: ProjectPhoto[];
   name: string;
   focus?: string;
   locale: Locale;
@@ -50,32 +48,31 @@ export function Gallery({
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const [first, ...rest] = photos;
-  const rows = layout(rest);
-  const alt = (i: number) => `${name} — ${i + 1}`;
+  const rows = layout(photos.map((_, i) => i).slice(1));
+  const alt = (i: number) => photoAlt({ photos }, i, locale, name);
 
   const show = (i: number, el: HTMLElement) => {
     opener.current = el;
     setOpen(i);
   };
 
-  const thumb = (id: string, cls: string, wide = false) => {
-    const i = photos.indexOf(id);
+  const thumb = (i: number, cls: string, wide = false) => {
     return (
       <button
-        key={id}
+        key={photos[i].src}
         type="button"
         className={`gl-item photo ${cls}`}
         onClick={(e) => show(i, e.currentTarget)}
         aria-label={fill(words.open, { i: i + 1 })}
       >
         <span className="photo-media">
-          <ProjectImage slug={slug} id={id} alt={alt(i)} size={wide ? "both" : "sm"} sizes={wide ? "(min-width: 768px) 90vw, 100vw" : undefined} />
+          <ProjectImage photo={photos[i]} alt={alt(i)} size={wide ? "both" : "sm"} sizes={wide ? "(min-width: 768px) 90vw, 100vw" : undefined} />
         </span>
       </button>
     );
   };
 
+  if (photos.length === 0) return null;
   return (
     <>
       <button
@@ -85,7 +82,7 @@ export function Gallery({
         aria-label={fill(words.open, { i: 1 })}
       >
         <span className="photo-media">
-          <ProjectImage slug={slug} id={first} alt={alt(0)} size="both" sizes="(min-width: 1440px) 1360px, 100vw" priority focus={focus} />
+          <ProjectImage photo={photos[0]} alt={alt(0)} size="both" sizes="(min-width: 1440px) 1360px, 100vw" priority focus={focus} />
         </span>
       </button>
 
@@ -101,7 +98,6 @@ export function Gallery({
 
       {open !== null && (
         <Lightbox
-          slug={slug}
           photos={photos}
           index={open}
           setIndex={setOpen}
@@ -119,7 +115,6 @@ export function Gallery({
 }
 
 function Lightbox({
-  slug,
   photos,
   index,
   setIndex,
@@ -128,8 +123,7 @@ function Lightbox({
   words,
   onClose,
 }: {
-  slug: string;
-  photos: string[];
+  photos: ProjectPhoto[];
   index: number;
   setIndex: Dispatch<SetStateAction<number | null>>;
   alt: (i: number) => string;
@@ -144,7 +138,7 @@ function Lightbox({
   const closeBtn = useRef<HTMLButtonElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
-  const src = photoSrc(slug, photos[index], "lg");
+  const src = photos[index].src;
 
   // Lock the page behind, focus the dialog, give it back on close.
   useEffect(() => {
@@ -181,9 +175,9 @@ function Lightbox({
   useEffect(() => {
     for (const d of [1, -1]) {
       const img = new Image();
-      img.src = photoSrc(slug, photos[(index + d + n) % n], "lg");
+      img.src = photos[(index + d + n) % n].src;
     }
-  }, [index, n, photos, slug]);
+  }, [index, n, photos]);
 
   return (
     <div

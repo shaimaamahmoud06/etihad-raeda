@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { allProjects, nameIn, nameIsArabic, projects } from "@/content/pages/projects";
+import { projectList, nameIn, nameIsArabic, projects } from "@/content/pages/projects";
 import { findProjectBySlug } from "@/lib/projects/data";
 import type { Locale } from "@/content/types";
 import { fill, localePath, twoDigit } from "@/lib/format";
@@ -12,13 +12,12 @@ import { ChapterShell } from "@/components/chapters/ChapterShell";
 import { Gallery } from "@/components/projects/Gallery";
 import { Arrow } from "@/components/ui/Arrow";
 
-/* /projects/<slug>: one project's gallery. Data: lib/projects/data.ts (API/fallback)
-   merged onto src/content/pages/projects.ts photos.
-   Every slug is prerendered (both languages); unknown ones are a 404. */
+/* /projects/<slug>: one project's gallery. Data: lib/projects/data.ts (the API, read on every visit).
+   Unknown and unpublished projects are a 404. */
 export const instant = false;
 
 export function generateStaticParams() {
-  return allProjects.map((p) => ({ slug: p.slug }));
+  return projectList.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/projects/[slug]">): Promise<Metadata> {
@@ -63,14 +62,13 @@ export default async function ProjectGalleryPage({ params }: PageProps<"/[locale
             <h1 id="gallery-title" className="gl-title display" {...(arabicName ? { lang: "ar", dir: "rtl" } : {})}>
               {name}
             </h1>
-            <span className="label num text-fg/65">{fill(projects.photoCount[l], { n: p.count })}</span>
+            {p.photos.length > 0 && <span className="label num text-fg/65">{fill(projects.photoCount[l], { n: p.photos.length })}</span>}
           </header>
 
           <Gallery
-            slug={p.slug}
             photos={p.photos}
             name={name}
-            focus={p.cover === p.photos[0] ? p.coverFocus : undefined}
+            focus={p.coverFocus}
             locale={l}
             words={{ close: lb.close[l], prev: lb.prev[l], next: lb.next[l], position: lb.position[l], open: lb.open[l] }}
           />

@@ -1,0 +1,53 @@
+/* The project gallery editor in /admin (ProjectGallery.tsx). */
+.pg { background: #fff; border: 1px solid #ddd8cc; border-radius: 18px; padding: 20px; margin-top: 20px; box-shadow: 0 10px 30px rgba(15, 32, 56, 0.06); color: #17263b; }
+.pg h3 { margin: 0; color: #0f2038; font-size: 18px; }
+.pg p { margin: 6px 0 0; color: #5c687b; font-size: 14px; line-height: 1.7; }
+.pg-notice { border: 1px solid #ecb94f; background: #fdf6e3; border-radius: 12px; padding: 12px 14px; margin-top: 14px; font-size: 14px; line-height: 1.7; }
+.pg-error { border: 1px solid #f0c6c2; background: #fef3f2; color: #b42318; border-radius: 12px; padding: 12px 14px; margin-top: 14px; font-size: 14px; line-height: 1.7; }
+.pg button, .pg-dialog button, .pg-pick { min-height: 44px; box-sizing: border-box; padding: 8px 14px; border: 1px solid #ddd8cc; border-radius: 10px; background: #fff; color: #0f2038; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.pg .pg-primary { background: #0f2038; border-color: #0f2038; color: #fff; }
+.pg .pg-danger, .pg-dialog .pg-danger { color: #b42318; border-color: #f0c6c2; }
+.pg-dialog .pg-danger-solid { background: #b42318; border-color: #b42318; color: #fff; }
+.pg-pick { display: inline-flex; align-items: center; justify-content: center; position: relative; }
+.pg-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.pg-pick:focus-within { outline: 2px solid #ecb94f; outline-offset: 2px; }
+.pg-pick[data-off="true"] { opacity: 0.55; cursor: not-allowed; }
+.pg-pick[data-off="true"] input { cursor: not-allowed; }
+.pg-add { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; border: 1px dashed #cfc8b7; border-radius: 14px; padding: 14px; background: #fbfaf6; }
+.pg-add details { flex: 1 1 100%; font-size: 14px; }
+.pg-add summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: #1c385e; font-weight: 600; }
+.pg-add form { display: flex; flex-wrap: wrap; gap: 10px; }
+.pg-add form input { flex: 1 1 240px; }
+.pg-hint { font-size: 13px; color: #5c687b; }
+.pg input[type="text"], .pg input[type="url"], .pg select { width: 100%; min-height: 44px; box-sizing: border-box; border: 1px solid #ddd8cc; border-radius: 10px; padding: 8px 11px; background: #fff; color: #17263b; font: inherit; font-size: 16px; }
+.pg-progress { flex: 1 1 100%; font-size: 13px; }
+.pg-progress progress { display: block; width: 100%; height: 9px; margin-top: 6px; accent-color: #ecb94f; }
+.pg-savebar { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #fdf6e3; border: 1px solid #ecb94f; font-size: 14px; font-weight: 600; }
+.pg-savebar > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pg-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
+.pg-card { display: flex; flex-direction: column; border: 1px solid #ddd8cc; border-radius: 14px; background: #fff; overflow: hidden; }
+.pg-card[data-cover="true"] { border: 2px solid #ecb94f; }
+.pg-card[data-dragging="true"] { opacity: 0.45; }
+.pg-card[data-over="true"] { outline: 3px solid #1c385e; outline-offset: 2px; }
+.pg-photo { position: relative; aspect-ratio: 3 / 2; background: #f3f1ec; }
+.pg-card[draggable="true"] .pg-photo { cursor: grab; }
+.pg-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pg-order, .pg-cover { position: absolute; top: 10px; border-radius: 8px; padding: 4px 11px; font-size: 15px; font-weight: 700; line-height: 1.5; }
+.pg-order { inset-inline-start: 10px; background: #0f2038; color: #fff; min-width: 14px; text-align: center; }
+.pg-cover { inset-inline-end: 10px; background: #ecb94f; color: #0f2038; }
+.pg-broken { position: absolute; inset: auto 0 0; padding: 6px 10px; background: #b42318; color: #fff; font-size: 13px; }
+.pg-body { padding: 13px; display: grid; gap: 11px; }
+.pg-file { direction: ltr; text-align: left; font-size: 12px; color: #5c687b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 24px; }
+.pg-move { display: grid; grid-template-columns: 1fr minmax(76px, auto) 1fr; gap: 7px; }
+.pg-body label.pg-field { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: #0f2038; }
+.pg-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.pg-actions > * { flex: 1 1 auto; }
+.pg-dialog { border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 420px); box-sizing: border-box; color: #17263b; }
+.pg-dialog::backdrop { background: rgba(15, 32, 56, 0.55); }
+.pg-dialog h4 { margin: 0 0 12px; font-size: 18px; color: #0f2038; }
+.pg-dialog img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; display: block; background: #f3f1ec; }
+.pg-dialog p { font-size: 14px; line-height: 1.7; margin: 12px 0 16px; }
+.pg-dialog div { display: flex; gap: 10px; }
+.pg-dialog div > * { flex: 1; }
+.pg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 480px) { .pg { padding: 14px; } }

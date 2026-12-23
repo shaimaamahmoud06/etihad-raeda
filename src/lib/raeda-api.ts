@@ -50,6 +50,17 @@ export type ApiProduct = {
   images?: ({ url: string; alt_en?: string | null; alt_ar?: string | null } | string)[];
 };
 
+export type ApiProjectImage = {
+  id: number;
+  url: string;
+  /** ~900 px version; absent before the gallery migration. */
+  thumb_url?: string | null;
+  alt_en: string | null;
+  alt_ar: string | null;
+  is_cover: boolean;
+  sort_order: number;
+};
+
 export type ApiProject = {
   id?: number;
   slug: string;
@@ -68,7 +79,9 @@ export type ApiProject = {
   is_featured: boolean;
   featured_order: number | null;
   sort_order: number;
-  images?: ({ url: string } | string)[];
+  /** True once this project's whole gallery is in the database: `images` is then all there is. */
+  gallery_managed?: boolean;
+  images?: ApiProjectImage[];
 };
 
 export type FallbackCatalogue = {
@@ -76,7 +89,6 @@ export type FallbackCatalogue = {
   source: string;
   categories: ApiCategory[];
   products: ApiProduct[];
-  projects: ApiProject[];
 };
 
 export const fallbackCatalogue = fallbackJson as unknown as FallbackCatalogue;
@@ -98,7 +110,7 @@ export function raedaApiBaseUrl(): string {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** GET JSON with gzip, timeout and 3 attempts (250ms, then 500ms backoff). */
-async function getJson<T>(path: string): Promise<T> {
+async function getJson<T>(path: string, cache?: RequestCache): Promise<T> {
   const base = raedaApiBaseUrl();
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
@@ -106,6 +118,7 @@ async function getJson<T>(path: string): Promise<T> {
       const res = await fetch(`${base}${path}`, {
         headers: { accept: "application/json", "accept-encoding": "gzip" },
         signal: AbortSignal.timeout(TIMEOUT_MS),
+        cache,
       });
       if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
       const body = (await res.json()) as { data?: T; meta?: { total?: number } };
@@ -154,9 +167,18 @@ export async function fetchProductDetail(slug: string): Promise<ApiProduct> {
   return data;
 }
 
-/** Published projects, featured 1-3 first (the API already orders them). */
+/** Published projects with their galleries, never from a cache. All or nothing: if any gallery
+    is missing this throws, so a page never shows a half-loaded project. */
 export async function fetchProjects(): Promise<ApiProject[]> {
-  const { data } = await getJson<ListResponse<ApiProject>>("/api/projects");
+  const { data } = await getJson<ListResponse<ApiProject>>("/api/projects?include=images", "no-store");
   if (!Array.isArray(data) || data.length === 0) throw new Error("projects: empty");
-  return data;
+  // An API from before the gallery update ignores ?include=images: ask for each project.
+  return Promise.all(
+    data.map(async (p) => {
+      if (Array.isArray(p.images)) return p;
+      const detail = (await getJson<{ data: ApiProject }>(`/api/projects/${encodeURIComponent(p.slug)}`, "no-store")).data;
+      if (!Array.isArray(detail.images)) throw new Error(`project ${p.slug}: no images list`);
+      return detail;
+    }),
+  );
 }

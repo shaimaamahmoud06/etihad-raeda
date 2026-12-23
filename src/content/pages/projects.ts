@@ -1,22 +1,17 @@
 import type { L } from "../types";
 
 /* ════════════════════════════════════════════════════════════════════════════
-   ALL PROJECTS: the one list that the homepage, /projects and every gallery read from.
-   • Homepage "Selected projects": the ones with `featured` (1, 2, 3 = order shown).
-   • /projects: the featured ones first, then the rest in this order.
-   • /projects/<slug>: the gallery, `photos` in this order (the first is the large opening photo).
+   THE ORIGINAL PHOTOS THAT SHIP WITH THE SITE. This is no longer where projects are edited.
 
-   Photos are resized WebP files in public/projects/<slug>/<id>-sm.webp (900 px wide, for grids
-   and galleries) and <id>-lg.webp (2048 px, for the lightbox and the big covers). They are made by
-   `npm run photos` from the client's originals (scripts/project-photos.mjs). Originals never go
-   into the website.
+   Projects, names, order, covers and galleries are managed in /admin (the Raeda API), and the
+   website shows exactly that list (lib/projects/gallery.ts). This list is used only:
+   • by `npm run photos`, to make the WebP files in public/projects/<slug>/ (<id>-sm.webp is
+     900 px wide, <id>-lg.webp is 2048 px) from the client's originals;
+   • for a project whose old photos are not registered in the API yet (gallery_managed: false);
+   • for `coverFocus`, how the original cover is cropped, while it is still the cover.
+   Changing `cover` or `photos` here does not change a project that is managed in /admin.
+   Do not delete files in public/projects/: the API's image list points to them.
 
-   To change a cover: set `cover` to another id from that project's `photos`. Nothing else.
-   To add a photo: add its camera file name (without .JPG) to `photos`, then run `npm run photos`.
-   Files whose name is not a camera number are listed in `sourceFiles` (id → original file name).
-
-   Names: Arabic is the client's folder name. `en` only where an English name already existed in
-   the site's content; otherwise it is missing and the Arabic name is shown on /en too (verify).
    Never write dates, sizes, places or other facts here unless the client has confirmed them.
    ════════════════════════════════════════════════════════════════════════════ */
 
@@ -180,25 +175,11 @@ export const projects = {
 };
 
 /* ── Helpers ── */
-export type ProjectView = ProjectEntry & { count: number };
-
-const withCount = (p: ProjectEntry): ProjectView => ({ ...p, count: p.photos.length });
-
-/** Featured first (by their number), then the rest in list order. */
-export const allProjects: ProjectView[] = [
-  ...projectList.filter((p) => p.featured).sort((a, b) => (a.featured ?? 0) - (b.featured ?? 0)),
-  ...projectList.filter((p) => !p.featured),
-].map(withCount);
-
-export const featuredProjects = allProjects.filter((p) => p.featured);
-export const otherProjects = allProjects.filter((p) => !p.featured);
-export const findProject = (slug: string) => allProjects.find((p) => p.slug === slug);
-
 /** The name to show: the English name on /en when there is one, otherwise the Arabic. */
-export const nameIn = (p: ProjectEntry, locale: "ar" | "en") => (locale === "en" && p.name.en ? p.name.en : p.name.ar);
+export const nameIn = (p: { name: ProjectName }, locale: "ar" | "en") => (locale === "en" && p.name.en ? p.name.en : p.name.ar);
 /** True when the shown name is Arabic (for dir/lang and type). */
-export const nameIsArabic = (p: ProjectEntry, locale: "ar" | "en") => !(locale === "en" && p.name.en);
+export const nameIsArabic = (p: { name: ProjectName }, locale: "ar" | "en") => !(locale === "en" && p.name.en);
 
-/** Where each photo is served. */
+/** Where each of the site's own photos is served. */
 export const photoSrc = (slug: string, id: string, size: "sm" | "lg") => `/projects/${slug}/${id.toLowerCase()}-${size}.webp`;
 export const PHOTO_WIDTH = { sm: 900, lg: 2048 } as const;
